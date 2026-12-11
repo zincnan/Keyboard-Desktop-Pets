@@ -54,10 +54,19 @@ func (a *application) menuEntries() []menuEntry {
 	actions := []menuEntry{
 		{id: menuGreeting, label: t.greet},
 		{id: menuSnack, label: t.snack, shortcut: a.menuShortcut(hotSnack, "Ctrl+Alt+F")},
-		{},
-		{id: menuPause, label: inputToggle, checked: a.preferences.Paused},
-		{id: menuReset, label: t.reset},
 	}
+	if a.model.Character == pet.Usagi {
+		music := t.listen
+		if a.model.Listening(time.Now()) {
+			music = t.stopMusic
+		}
+		actions = append(actions, menuEntry{id: menuMusic, label: music})
+	}
+	actions = append(actions,
+		menuEntry{},
+		menuEntry{id: menuPause, label: inputToggle, checked: a.preferences.Paused},
+		menuEntry{id: menuReset, label: t.reset},
+	)
 	if !a.rawInput && !a.preferences.Paused {
 		actions = append(actions, menuEntry{label: t.inputUnavailable, disabled: true})
 	}
@@ -81,14 +90,16 @@ func (a *application) menuEntries() []menuEntry {
 	for i, name := range [...]string{t.warm, t.dark, t.system} {
 		styleItems[i] = menuEntry{id: menuStyleFirst + uintptr(i), label: name, checked: a.preferences.MenuStyle == menuStyles[i]}
 	}
-	items := []menuEntry{
-		{label: t.characters, children: characters},
-		{label: t.actions, children: actions},
-		{label: t.language, children: languageItems},
-		{label: t.scale + "  " + percent(a.preferences.Scale), children: scaleItems},
-		{label: t.appearance, children: styleItems},
-		{},
+	items := []menuEntry{{label: t.characters, children: characters}, {label: t.actions, children: actions}}
+	if a.model.Character == pet.Usagi {
+		items = append(items, menuEntry{label: t.outfit, children: a.outfitMenu(t)})
 	}
+	items = append(items,
+		menuEntry{label: t.language, children: languageItems},
+		menuEntry{label: t.scale + "  " + percent(a.preferences.Scale), children: scaleItems},
+		menuEntry{label: t.appearance, children: styleItems},
+		menuEntry{},
+	)
 	if a.tray || a.hotkeys[hotVisibility] {
 		visibility := t.show
 		if a.visible {
@@ -97,6 +108,33 @@ func (a *application) menuEntries() []menuEntry {
 		items = append(items, menuEntry{id: menuVisibility, label: visibility, shortcut: a.menuShortcut(hotVisibility, "Ctrl+Alt+P")})
 	}
 	return append(items, menuEntry{id: menuCredits, label: t.credits}, menuEntry{id: menuExit, label: t.quit})
+}
+
+func (a *application) outfitMenu(t menuText) []menuEntry {
+	character := a.model.Character
+	selected := pet.NormalizeOutfit(character, a.preferences.Outfits[character])
+	headwear := []menuEntry{
+		{id: menuHeadwearAuto, label: t.automatic, checked: selected.Headwear == pet.AutoAccessory},
+		{id: menuHeadwearNone, label: t.emptySlot, checked: selected.Headwear == pet.NoAccessory},
+		{},
+	}
+	eyewear := []menuEntry{
+		{id: menuEyewearAuto, label: t.automatic, checked: selected.Eyewear == pet.AutoAccessory},
+		{id: menuEyewearNone, label: t.emptySlot, checked: selected.Eyewear == pet.NoAccessory},
+		{},
+	}
+	accessories, _ := pet.Accessories(character)
+	for i, item := range accessories {
+		row := menuEntry{id: menuAccessoryFirst + uintptr(i), label: item.Name(string(a.preferences.Language))}
+		if item.Slot == pet.Headwear {
+			row.checked = selected.Headwear == item.ID
+			headwear = append(headwear, row)
+		} else {
+			row.checked = selected.Eyewear == item.ID
+			eyewear = append(eyewear, row)
+		}
+	}
+	return []menuEntry{{label: t.headwear, children: headwear}, {label: t.eyewear, children: eyewear}}
 }
 
 func percent(scale int) string { return fmt.Sprintf("%d%%", scale) }

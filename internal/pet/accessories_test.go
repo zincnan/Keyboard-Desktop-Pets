@@ -1,0 +1,118 @@
+package pet
+
+import (
+	"encoding/json"
+	"testing"
+	"time"
+)
+
+func TestUsagiDefaultsToEmptyAccessorySlots(t *testing.T) {
+	start := time.Now()
+	m := New(Usagi, start)
+	m.outfit.nextHeadwear = start
+	m.outfit.nextEyewear = start
+	empty := Outfit{NoAccessory, NoAccessory}
+	if got := m.Frame(start).Outfit; got != empty {
+		t.Fatalf("new Usagi has outfit %+v, want %+v", got, empty)
+	}
+	m.SetOutfit(Outfit{})
+	m.ToggleMusic(start)
+	frame := m.Frame(start)
+	if !frame.Listening || frame.Outfit != empty {
+		t.Fatalf("music filled a default empty slot: %+v", frame)
+	}
+	explicitAuto := Outfit{Headwear: AutoAccessory}
+	if got := NormalizeOutfit(Usagi, explicitAuto); got != (Outfit{AutoAccessory, NoAccessory}) {
+		t.Fatalf("normalizing %+v lost an explicit selection or filled an unset slot: %+v", explicitAuto, got)
+	}
+}
+
+func TestUsagiMusicAndAccessoriesComposeWithInput(t *testing.T) {
+	start := time.Now()
+	m := New(Usagi, start)
+	m.outfit.nextHeadwear = start.Add(10 * time.Millisecond)
+	m.SetOutfit(Outfit{Headwear: AutoAccessory, Eyewear: "sunglasses"})
+	rest := m.Frame(start.Add(50 * time.Millisecond))
+	if rest.Outfit != (Outfit{"beret", "sunglasses"}) {
+		t.Fatalf("unexpected outfit before listening: %+v", rest.Outfit)
+	}
+
+	m.ToggleMusic(start.Add(100 * time.Millisecond))
+	key := KeyIndex(0x24, 0, 'J')
+	m.Key(key, true, start.Add(110*time.Millisecond))
+	m.MouseButton(Left, true, start.Add(115*time.Millisecond))
+	playing := m.Frame(start.Add(190 * time.Millisecond))
+	if !playing.Listening || playing.Outfit != (Outfit{"headphones", "sunglasses"}) ||
+		playing.Input.LeftHand.Key != key || playing.Input.Buttons[Left] <= .9 || playing.face.features.Focus <= 0 {
+		t.Fatalf("listening did not compose with typing, mouse and the focused face: %+v", playing)
+	}
+
+	m.SetOutfit(Outfit{Headwear: "beret", Eyewear: NoAccessory})
+	manual := m.Frame(start.Add(210 * time.Millisecond))
+	if !manual.Listening || manual.Outfit != (Outfit{"beret", NoAccessory}) {
+		t.Fatalf("music overwrote a manual outfit: %+v", manual.Outfit)
+	}
+	m.SetOutfit(Outfit{Headwear: AutoAccessory, Eyewear: "sunglasses"})
+	if got := m.Frame(start.Add(225 * time.Millisecond)).Outfit.Headwear; got != "headphones" {
+		t.Fatalf("returning to automatic headwear did not show the headphones: %q", got)
+	}
+	m.outfit.musicEnd = start.Add(250 * time.Millisecond)
+	after := m.Frame(start.Add(260 * time.Millisecond))
+	if after.Listening || after.Outfit != rest.Outfit || after.Input.LeftHand.Key != key {
+		t.Fatalf("ending music failed to restore the prior headwear while typing: %+v", after)
+	}
+}
+
+func TestUsagiStartsMusicAutomaticallyAndKeepsSlotsIndependent(t *testing.T) {
+	start := time.Now()
+	m := New(Usagi, start)
+	m.outfit.nextMusic = start.Add(10 * time.Millisecond)
+	m.SetOutfit(Outfit{Headwear: NoAccessory, Eyewear: "sunglasses"})
+	frame := m.Frame(start.Add(100 * time.Millisecond))
+	if !frame.Listening || frame.Outfit != (Outfit{NoAccessory, "sunglasses"}) {
+		t.Fatalf("automatic music failed or overrode the empty headwear slot: %+v", frame)
+	}
+	if got := NormalizeOutfit(Usagi, Outfit{Headwear: "sunglasses", Eyewear: "headphones"}); got != (Outfit{NoAccessory, NoAccessory}) {
+		t.Fatalf("wrong-slot IDs were accepted: %+v", got)
+	}
+	m.Select(Hachiware, start.Add(150*time.Millisecond))
+	frame = m.Frame(start.Add(200 * time.Millisecond))
+	if frame.Listening || frame.Outfit != (Outfit{}) {
+		t.Fatal("changing character carried over Usagi's music or outfit")
+	}
+}
+
+func TestAccessoryLibraryCanRegisterAnotherItem(t *testing.T) {
+	items, err := Accessories(Usagi)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bonus := items[0]
+	bonus.ID = "spare-beret"
+	items = append(items, bonus)
+	data, err := json.Marshal(accessoryPack{Version: 1, Character: Usagi, MusicHeadwear: "headphones", Items: items})
+	if err != nil {
+		t.Fatal(err)
+	}
+	pack, err := decodeAccessories(data, Usagi)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := pack.autoHeadwear[len(pack.autoHeadwear)-1]; got != bonus.ID {
+		t.Fatalf("new item did not join the end of the automatic headwear rotation: %q", got)
+	}
+}
+
+func TestUsagiAccessoryRearLayerDirections(t *testing.T) {
+	r, err := NewRenderer(600, 455)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hat, headphones := r.accessories["red-conical"], r.accessories["headphones"]
+	if hat.back == nil || hat.front == nil || hat.back.Bounds().Min.Y != hat.front.Bounds().Max.Y {
+		t.Fatal("the lower brim must draw behind Usagi and meet the front of the hat")
+	}
+	if headphones.back == nil || headphones.front == nil || headphones.back.Bounds().Max.Y != headphones.front.Bounds().Min.Y {
+		t.Fatal("the upper headband must draw behind Usagi and meet the earcups")
+	}
+}

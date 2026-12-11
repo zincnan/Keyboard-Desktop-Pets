@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>乌萨奇饰品库</title>
+  <style>
+    :root {
+      color: #39271f;
+      background: #fcf5eb;
+      font-family: system-ui, "Microsoft YaHei", sans-serif;
+    }
+    body { max-width: 1050px; margin: auto; padding: 30px 20px; }
+    header { margin-bottom: 20px; }
+    h1, h2 { margin: 0 0 8px; }
+    h2 { font-size: 1rem; }
+    p { margin: 0; line-height: 1.55; color: #6a4b3e; }
+    .filters { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; margin-bottom: 18px; }
+    label { display: grid; gap: 4px; font-weight: 600; }
+    select, button {
+      min-height: 36px;
+      color: inherit;
+      background: #fffaf2;
+      border: 1px solid #ceb7aa;
+      border-radius: 6px;
+      padding: 4px 10px;
+      font: inherit;
+    }
+    button { cursor: pointer; }
+    :focus-visible { outline: 2px solid #496f66; outline-offset: 2px; }
+    section { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 14px; }
+    section.comparing { grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); }
+    article { border: 1px solid #e3cebc; border-radius: 12px; background: #fffaf2; overflow: hidden; }
+    article img { width: 100%; max-width: 570px; height: auto; display: block; margin: auto; }
+    article h2 { padding: 8px 12px 5px; }
+    .scene { overflow: hidden; }
+    .face-detail img { transform: scale(1.85); transform-origin: 48% 25%; }
+    .headwear-preview.face-detail img { transform: scale(1.55); transform-origin: 48% 0; }
+    .detail-toggle { display: flex; align-items: center; gap: 5px; min-height: 36px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>乌萨奇饰品库</h1>
+    {{if .HasHeadwearDrafts}}
+    <p>对照候选帽子和现有头饰。切换眼饰可以试搭墨镜。</p>
+    {{else if .HasEyewearDrafts}}
+    <p>候选款仅用于预览。取消勾选「面部特写」即可查看整只桌宠。</p>
+    {{else}}
+    <p>选一件头饰试搭，或勾选「面部特写」查看墨镜细节。</p>
+    {{end}}
+  </header>
+  <div class="filters">
+    <label for="headwear">头饰
+      <select id="headwear">
+        {{range .Headwear}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+        <option value=""{{if .HasHeadwearDrafts}} selected{{end}}>对比所有头饰</option>
+      </select>
+    </label>
+    <label for="eyewear">眼饰
+      <select id="eyewear">
+        <option value="">对比所有墨镜</option>
+        {{range .Eyewear}}<option value="{{.ID}}"{{if and (eq .ID "none") (or $.HasHeadwearDrafts (not $.HasEyewearDrafts))}} selected{{end}}>{{.Name}}</option>{{end}}
+      </select>
+    </label>
+    <button id="show-all" type="button">查看全部组合</button>
+    <label class="detail-toggle"><input type="checkbox" id="face-detail"{{if or .HasHeadwearDrafts .HasEyewearDrafts}} checked{{end}}> {{if .HasHeadwearDrafts}}头部特写{{else}}面部特写{{end}}</label>
+  </div>
+  <section id="gallery" aria-label="装扮预览" class="{{if .HasHeadwearDrafts}}headwear-preview {{end}}{{if or .HasHeadwearDrafts .HasEyewearDrafts}}face-detail{{end}}">
+    {{range .Samples}}
+    <article data-headwear="{{.Headwear.ID}}" data-eyewear="{{.Eyewear.ID}}">
+      <h2>{{.Headwear.Name}} · {{.Eyewear.Name}}</h2>
+      <div class="scene"><img src="{{.Preview}}" alt="乌萨奇装扮，{{.Headwear.Name}}，{{.Eyewear.Name}}"></div>
+    </article>
+    {{end}}
+  </section>
+  <script>
+    const headwear = document.querySelector('#headwear');
+    const eyewear = document.querySelector('#eyewear');
+    const gallery = document.querySelector('#gallery');
+    const detail = document.querySelector('#face-detail');
+    const cards = document.querySelectorAll('article');
+    function previewSelection() {
+      const comparingHeadwear = headwear.value === '';
+      const comparingEyewear = eyewear.value === '';
+      gallery.classList.toggle('comparing', comparingHeadwear || comparingEyewear);
+      for (const card of cards) {
+        const matchesHeadwear = comparingHeadwear
+          ? card.dataset.headwear !== 'none'
+          : card.dataset.headwear === headwear.value;
+        const matchesEyewear = comparingEyewear
+          ? card.dataset.eyewear !== 'none'
+          : card.dataset.eyewear === eyewear.value;
+        card.hidden = !matchesHeadwear || !matchesEyewear;
+      }
+    }
+    headwear.addEventListener('change', previewSelection);
+    eyewear.addEventListener('change', previewSelection);
+    document.querySelector('#show-all').addEventListener('click', () => {
+      gallery.classList.remove('comparing');
+      for (const card of cards) card.hidden = false;
+    });
+    detail.addEventListener('change', () => gallery.classList.toggle('face-detail', detail.checked));
+    previewSelection();
+  </script>
+</body>
+</html>

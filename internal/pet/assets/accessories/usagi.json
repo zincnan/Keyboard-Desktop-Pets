@@ -1,0 +1,119 @@
+{
+  "version": 1,
+  "character": "usagi",
+  "music_headwear": "headphones",
+  "accessories": [
+    {
+      "id": "beret",
+      "slot": "headwear",
+      "names": { "zh-CN": "大号酒红贝雷帽", "zh-TW": "大號酒紅貝雷帽", "en": "Large burgundy beret", "ja": "大きめのえんじ色ベレー帽", "ko": "큰 버건디 베레모" },
+      "sprite": "usagi-beret.png",
+      "bounds": [556, 140, 538, 195],
+      "auto": true
+    },
+    {
+      "id": "headphones",
+      "slot": "headwear",
+      "names": { "zh-CN": "深蓝耳机", "zh-TW": "深藍耳機", "en": "Navy headphones", "ja": "紺色のヘッドホン", "ko": "남색 헤드폰" },
+      "sprite": "usagi-headphones.png",
+      "bounds": [546, 230, 565, 264],
+      "behind_until_y": 391
+    },
+    {
+      "id": "yellow-hat",
+      "slot": "headwear",
+      "names": { "zh-CN": "小黄帽", "zh-TW": "小黃帽", "en": "Yellow bucket hat", "ja": "黄色いバケットハット", "ko": "노란 버킷햇" },
+      "sprite": "usagi-yellow-hat.png",
+      "bounds": [553, 158, 543, 217],
+      "auto": true
+    },
+    {
+      "id": "mcdonalds-work-cap",
+      "slot": "headwear",
+      "names": { "zh-CN": "麦当劳工作帽", "zh-TW": "麥當勞工作帽", "en": "McDonald’s crew cap", "ja": "マクドナルドのクルーキャップ", "ko": "맥도날드 직원 모자" },
+      "sprite": "usagi-mcdonalds-work-cap.png",
+      "bounds": [553, 122, 543, 222],
+      "auto": true
+    },
+    {
+      "id": "red-scoop",
+      "slot": "headwear",
+      "names": { "zh-CN": "红水瓢帽", "zh-TW": "紅水瓢帽", "en": "Red dipper hat", "ja": "赤いひしゃくの帽子", "ko": "빨간 바가지 모자" },
+      "sprite": "usagi-red-scoop.png",
+      "bounds": [556, 149, 718, 222],
+      "auto": true
+    },
+    {
+      "id": "red-conical",
+      "slot": "headwear",
+      "names": { "zh-CN": "红斗笠", "zh-TW": "紅斗笠", "en": "Red conical hat", "ja": "赤い笠", "ko": "빨간 삿갓" },
+      "sprite": "usagi-red-conical.png",
+      "bounds": [549, 124, 554, 254],
+      "behind_below_y": 338,
+      "auto": true
+    },
+    {
+      "id": "nurse-cap",
+      "slot": "headwear",
+      "names": { "zh-CN": "白色护士帽", "zh-TW": "白色護士帽", "en": "White nurse cap", "ja": "白いナースキャップ", "ko": "흰색 간호사 모자" },
+      "sprite": "usagi-nurse-cap.png",
+      "bounds": [648, 178, 353, 132],
+      "auto": true
+    },
+    {
+      "id": "hard-hat",
+      "slot": "headwear",
+      "names": { "zh-CN": "黄色安全帽", "zh-TW": "黃色安全帽", "en": "Yellow hard hat", "ja": "黄色いヘルメット", "ko": "노란 안전모" },
+      "sprite": "usagi-hard-hat.png",
+      "bounds": [558, 115, 538, 251],
+      "auto": true
+    },
+    {
+      "id": "retro-headphones",
+      "slot": "headwear",
+      "names": { "zh-CN": "复古耳机", "zh-TW": "復古耳機", "en": "Retro headphones", "ja": "レトロヘッドホン", "ko": "레트로 헤드폰" },
+      "sprite": "usagi-retro-headphones.png",
+      "bounds": [477, 221, 695, 276]
+    },
+    {
+      "id": "kaito-top-hat",
+      "slot": "headwear",
+      "names": { "zh-CN": "怪盗基德帽", "zh-TW": "怪盜基德帽", "en": "Kaito Kid top hat", "ja": "怪盗キッドのシルクハット", "ko": "괴도 키드의 실크햇" },
+      "sprite": "usagi-kaito-top-hat.png",
+      "bounds": [540, 5, 574, 305],
+      "auto": true
+    },
+    {
+      "id": "liberty-crown",
+      "slot": "headwear",
+      "names": { "zh-CN": "自由女神冠", "zh-TW": "自由女神冠", "en": "Statue of Liberty crown", "ja": "自由の女神の冠", "ko": "자유의 여신상 왕관" },
+      "sprite": "usagi-liberty-crown.png",
+      "bounds": [459, 55, 743, 354],
+      "auto": true
+    },
+    {
+      "id": "sunglasses",
+      "slot": "eyewear",
+      "names": { "zh-CN": "经典黑墨镜", "zh-TW": "經典黑墨鏡", "en": "Classic black shades", "ja": "黒のクラシックサングラス", "ko": "클래식 검정 선글라스" },
+      "sprite": "usagi-sunglasses.png",
+      "bounds": [650, 354, 360, 114],
+      "auto": true
+    },
+    {
+      "id": "silver-visor",
+      "slot": "eyewear",
+      "names": { "zh-CN": "银灰镜面", "zh-TW": "銀灰鏡面", "en": "Silver mirror visor", "ja": "シルバーミラーバイザー", "ko": "실버 미러 바이저" },
+      "sprite": "usagi-silver-visor.png",
+      "bounds": [634, 358, 392, 110],
+      "auto": true
+    },
+    {
+      "id": "plum-shades",
+      "slot": "eyewear",
+      "names": { "zh-CN": "紫雾切角", "zh-TW": "紫霧切角", "en": "Angular plum shades", "ja": "スモーキーパープルサングラス", "ko": "스모키 퍼플 각진 선글라스" },
+      "sprite": "usagi-plum-shades.png",
+      "bounds": [641, 365, 378, 100],
+      "auto": true
+    }
+  ]
+}

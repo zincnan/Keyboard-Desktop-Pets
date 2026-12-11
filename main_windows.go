@@ -114,6 +114,7 @@ func (a *application) initialize() (err error) {
 	a.preferences = readPreferences(a.settingsPath)
 	now := time.Now()
 	a.model = pet.New(a.preferences.Character, now)
+	a.model.SetOutfit(a.preferences.Outfits[a.preferences.Character])
 	a.model.SetPaused(a.preferences.Paused, now)
 	a.dpi = 96
 	a.characterIcons = make(map[pet.Character]uintptr)

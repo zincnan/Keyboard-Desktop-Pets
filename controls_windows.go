@@ -23,12 +23,18 @@ const (
 	menuCredits
 	menuNextCharacter
 	menuCustomScale
+	menuMusic
+	menuHeadwearAuto
+	menuHeadwearNone
+	menuEyewearAuto
+	menuEyewearNone
 )
 
 const (
 	menuCharacterFirst = 200
 	menuLanguageFirst  = 220
 	menuStyleFirst     = 240
+	menuAccessoryFirst = 320
 )
 
 var (
@@ -277,6 +283,14 @@ func (a *application) command(id uintptr, now time.Time) {
 		a.save()
 		return
 	}
+	if id >= menuAccessoryFirst && a.model.Character == pet.Usagi {
+		accessories, _ := pet.Accessories(a.model.Character)
+		if index := id - menuAccessoryFirst; index < uintptr(len(accessories)) {
+			item := accessories[index]
+			a.selectAccessory(item.Slot, item.ID)
+		}
+		return
+	}
 	switch id {
 	case menuNextCharacter:
 		a.selectCharacter(a.model.Character.Next(), now)
@@ -286,6 +300,17 @@ func (a *application) command(id uintptr, now time.Time) {
 	case menuSnack:
 		a.setVisible(true)
 		a.model.React(pet.Snack, now)
+	case menuMusic:
+		a.setVisible(true)
+		a.model.ToggleMusic(now)
+	case menuHeadwearAuto:
+		a.selectAccessory(pet.Headwear, pet.AutoAccessory)
+	case menuHeadwearNone:
+		a.selectAccessory(pet.Headwear, pet.NoAccessory)
+	case menuEyewearAuto:
+		a.selectAccessory(pet.Eyewear, pet.AutoAccessory)
+	case menuEyewearNone:
+		a.selectAccessory(pet.Eyewear, pet.NoAccessory)
 	case menuPause:
 		a.preferences.Paused = !a.preferences.Paused
 		a.registerInput(!a.preferences.Paused)
@@ -320,6 +345,7 @@ func (a *application) selectCharacter(character pet.Character, now time.Time) {
 	if a.model.Character != character {
 		a.preferences.Character = character
 		a.model.Select(character, now)
+		a.model.SetOutfit(a.preferences.Outfits[character])
 		a.model.SetPaused(a.preferences.Paused, now)
 		a.addTray()
 		a.save()
@@ -327,4 +353,24 @@ func (a *application) selectCharacter(character pet.Character, now time.Time) {
 		a.model.React(pet.Greeting, now)
 	}
 	a.setVisible(true)
+}
+
+func (a *application) selectAccessory(slot pet.AccessorySlot, id string) {
+	character := a.model.Character
+	if character != pet.Usagi {
+		return
+	}
+	outfit := pet.NormalizeOutfit(character, a.preferences.Outfits[character])
+	if slot == pet.Headwear {
+		outfit.Headwear = id
+	} else {
+		outfit.Eyewear = id
+	}
+	if a.preferences.Outfits == nil {
+		a.preferences.Outfits = make(map[pet.Character]pet.Outfit)
+	}
+	a.preferences.Outfits[character] = outfit
+	a.model.SetOutfit(outfit)
+	a.setVisible(true)
+	a.save()
 }

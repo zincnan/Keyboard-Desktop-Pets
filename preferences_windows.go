@@ -9,12 +9,13 @@ import (
 )
 
 type preferences struct {
-	Character pet.Character `json:"character"`
-	Position  *point        `json:"position,omitempty"`
-	Scale     int           `json:"scale"`
-	Paused    bool          `json:"paused"`
-	Language  language      `json:"language"`
-	MenuStyle menuStyle     `json:"menu_style"`
+	Character pet.Character                `json:"character"`
+	Position  *point                       `json:"position,omitempty"`
+	Scale     int                          `json:"scale"`
+	Paused    bool                         `json:"paused"`
+	Language  language                     `json:"language"`
+	MenuStyle menuStyle                    `json:"menu_style"`
+	Outfits   map[pet.Character]pet.Outfit `json:"outfits,omitempty"`
 }
 
 const (
@@ -51,6 +52,9 @@ func readPreferences(path string) preferences {
 	}
 	if !saved.MenuStyle.valid() {
 		saved.MenuStyle = styleWarm
+	}
+	for character, outfit := range saved.Outfits {
+		saved.Outfits[character] = pet.NormalizeOutfit(character, outfit)
 	}
 	return saved
 }

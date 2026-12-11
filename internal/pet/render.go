@@ -102,11 +102,16 @@ type Renderer struct {
 	seated         map[Character]seatedLayers
 	desktop        *image.RGBA
 	whaleFrames    map[image.Image]*image.RGBA
+	accessories    map[string]accessoryLayers
 	scaleX, scaleY float64
 }
 
 func NewRenderer(width, height int) (*Renderer, error) {
 	if _, err := loadUsagiExpressions(); err != nil {
+		return nil, err
+	}
+	accessories, err := loadUsagiAccessories()
+	if err != nil {
 		return nil, err
 	}
 	whale, err := loadWhaleArtwork()
@@ -144,6 +149,7 @@ func NewRenderer(width, height int) (*Renderer, error) {
 	return &Renderer{
 		dc: dc, base: base, whale: whale, seated: seated, desktop: desktop,
 		whaleFrames: make(map[image.Image]*image.RGBA), scaleX: scaleX, scaleY: scaleY,
+		accessories: prepareAccessories(accessories, scaleX, scaleY),
 	}, nil
 }
 
@@ -159,9 +165,14 @@ func (r *Renderer) Draw(character Character, pose Pose) *image.RGBA {
 	d.Push()
 	d.Scale(r.scaleX, r.scaleY)
 	d.Translate(-sceneLeft, 0)
+	var headwear, eyewear accessoryLayers
+	if character == Usagi {
+		headwear, eyewear = r.accessories[pose.Outfit.Headwear], r.accessories[pose.Outfit.Eyewear]
+		drawAccessoryLayer(canvas, headwear.back)
+	}
 	layers, seated := r.seated[character]
 	if seated {
-		draw.Draw(canvas, layers.upper.Bounds(), layers.upper, image.Point{}, draw.Src)
+		draw.Draw(canvas, layers.upper.Bounds(), layers.upper, image.Point{}, draw.Over)
 	} else {
 		r.drawWhale(canvas, pose)
 	}
@@ -191,9 +202,14 @@ func (r *Renderer) Draw(character Character, pose Pose) *image.RGBA {
 			draw.DrawMask(canvas, shoulder, layers.upper, shoulder.Min, layers.cheeks, shoulder.Min, draw.Over)
 		}
 	}
+	drawAccessoryLayer(canvas, headwear.front)
+	drawAccessoryLayer(canvas, eyewear.front)
 	if pose.face.signal != noFaceSignal {
 		drawUsagiSignal(d, pose.face)
 	} else {
+		if character == Usagi && pose.Listening {
+			drawUsagiMusic(d, pose.MusicTime)
+		}
 		drawSceneEffects(d, character, pose)
 	}
 	d.Pop()

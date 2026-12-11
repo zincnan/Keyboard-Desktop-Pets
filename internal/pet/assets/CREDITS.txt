@@ -10,6 +10,7 @@
 原角色作者 ナガノ（Nagano）
 桌前坐姿底图由 ImageGen 根据项目确认的样图生成，手部和键鼠由程序绘制。
 乌萨奇的眼睛、眉毛和嘴巴由程序分层绘制，移除原五官处的底色由 ImageGen 补绘。
+乌萨奇的头饰和墨镜由 ImageGen 绘制，部分造型参考用户提供的图片，通过饰品库定位和组合。
 小八和吉伊的角色造型参考动画官网 https://www.anime-chiikawa.jp/chara.html
 旧版桌宠帧图 Lelecolele / pet_chiikawa
 来源 https://github.com/Lelecolele/pet_chiikawa/tree/main/pets/usagi
