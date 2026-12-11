@@ -20,6 +20,31 @@ type keycap struct {
 	accent     bool
 }
 
+type handSide uint8
+
+const (
+	leftHand handSide = iota
+	rightHand
+)
+
+func (k keycap) hand() handSide {
+	// These are the typist's coordinates, before the keyboard is rotated.
+	// The splits fall between 5/6, T/Y, G/H and B/N; space goes to the left thumb.
+	split := 7.0
+	switch k.y {
+	case 0:
+		split = 8.5
+	case 1.35:
+		split = 6
+	case 5.35:
+		split = 10
+	}
+	if k.x+k.w*.5 < split {
+		return leftHand
+	}
+	return rightHand
+}
+
 const layoutWidth, layoutDepth = 23.4, 6.35
 
 var keyboard = makeKeyboard()

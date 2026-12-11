@@ -6,7 +6,7 @@ import (
 )
 
 func TestUsagiWaveRisesBesideFaceAndReturns(t *testing.T) {
-	rest := restingHand(Usagi)
+	rest := restingLeftHand(Usagi)
 	wave := seatedStyles[Usagi].wave
 	if seatedWaveHand(rest, wave, 0) != rest || seatedWaveHand(rest, wave, 1) != rest {
 		t.Fatal("wave does not start and end at the resting paw")
@@ -22,9 +22,9 @@ func TestUsagiSnackReachesMouthAndIsEaten(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	input := InputFeedback{Target: NoKey}
+	input := InputFeedback{LeftHand: HandFeedback{Key: NoKey}, RightHand: HandFeedback{Key: NoKey}}
 	bite := Pose{Mood: Snack, Progress: snackAtMouth, Input: input}
-	arm := seatedEatingArm(seatedStyles[Usagi].keyShoulder, keyboardHand(bite, Usagi), bite.Progress)
+	arm := seatedEatingArm(seatedStyles[Usagi].leftShoulder, leftPaw(bite, Usagi), bite.Progress)
 	food := usagiSnackCenter(arm)
 	if math.Hypot(food.x-834, food.y-494) > 21 {
 		t.Fatalf("snack did not arrive near the mouth: %+v", food)
@@ -52,9 +52,9 @@ func TestUsagiGesturesYieldToKeyPress(t *testing.T) {
 	key := KeyIndex(0x1e, 0, 'A')
 	hand := keyCenter(key)
 	for _, mood := range []Mood{Greeting, Snack} {
-		p := Pose{Mood: mood, Progress: snackAtMouth, Input: InputFeedback{Hand: hand, Target: key}}
+		p := Pose{Mood: mood, Progress: snackAtMouth, Input: InputFeedback{LeftHand: HandFeedback{Position: hand, Key: key}}}
 		want := spot{hand.x, hand.y - 1}
-		if got := keyboardHand(p, Usagi); got != want || seatedHasSnack(p) {
+		if got := leftPaw(p, Usagi); got != want || seatedHasSnack(p) {
 			t.Fatalf("gesture %v overrode the physical key: %+v", mood, got)
 		}
 	}

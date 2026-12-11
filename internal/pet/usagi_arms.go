@@ -11,12 +11,12 @@ var usagiArmPalette = armPalette{0xfde5ce, 0x45251e, 0xffeedb}
 
 // The two arms share a profile, with the shoulder hidden inside the body.
 // The curved stroke follows the face from the inside before the forearm appears.
-func drawSeatedArms(d *gg.Context, style seatedStyle, keyTip, mouseTip spot, eating bool) {
-	mouse := newUsagiArm(style.mouseShoulder, mouseTip, -1)
-	drawUsagiArm(d, mouse, style.palette)
+func drawSeatedArms(d *gg.Context, style seatedStyle, leftTip, rightTip spot, eating bool) {
+	right := newUsagiArm(style.rightShoulder, rightTip, -1)
+	drawUsagiArm(d, right, style.palette)
 	if !eating {
-		key := newUsagiArm(style.keyShoulder, keyTip, 1)
-		drawUsagiArm(d, key, style.palette)
+		left := newUsagiArm(style.leftShoulder, leftTip, 1)
+		drawUsagiArm(d, left, style.palette)
 	}
 }
 
@@ -42,12 +42,8 @@ func newUsagiArm(start, tip spot, outside float64) usagiArm {
 		blend(start.y, tip.y, .67),
 	}
 	direction := unitDirection(wristLine, tip)
-	cross := 0.0
-	if outside > 0 {
-		cross = clamp((943-tip.x)/220, 0, 1)
-		cross = cross * cross * (3 - 2*cross)
-		direction = unitDirection(spot{}, mixSpot(direction, spot{-.98, .2}, cross))
-	}
+	cross := smoothProgress((outside*(start.x-tip.x) - 69) / 220)
+	direction = unitDirection(spot{}, mixSpot(direction, spot{-.98 * outside, .2}, cross))
 	palm := spot{tip.x - direction.x*usagiPalmRadius, tip.y - direction.y*usagiPalmRadius}
 	distance := math.Hypot(tip.x-wristLine.x, tip.y-wristLine.y)
 	pull := clamp(distance-usagiPalmRadius, 14, 110)
@@ -55,11 +51,10 @@ func newUsagiArm(start, tip spot, outside float64) usagiArm {
 	upper, forearm := armCurve{start, elbowLine, tangent, palm}.split(elbowPosition)
 
 	if cross > 0 {
-		// For the numpad, keep the shoulder at the outer cheek. Then round the
-		// elbow and bring the wrist back across the desk below the face.
-		crossElbow := spot{start.x + 15, 640}
-		crossUpper := armCurve{start, {start.x + 33, start.y + 12}, {start.x + 40, 624}, crossElbow}
-		crossForearm := armCurve{crossElbow, {start.x - 21, 660}, {palm.x - 91*direction.x, palm.y - 91*direction.y}, palm}
+		// Bend at the outer cheek before reaching across the desk.
+		crossElbow := spot{start.x + 15*outside, 640}
+		crossUpper := armCurve{start, {start.x + 33*outside, start.y + 12}, {start.x + 40*outside, 624}, crossElbow}
+		crossForearm := armCurve{crossElbow, {start.x - 21*outside, 660}, {palm.x - 91*direction.x, palm.y - 91*direction.y}, palm}
 		for i := range upper {
 			upper[i] = mixSpot(upper[i], crossUpper[i], cross)
 			forearm[i] = mixSpot(forearm[i], crossForearm[i], cross)

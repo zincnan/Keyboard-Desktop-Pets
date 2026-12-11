@@ -11,28 +11,34 @@ type armPalette struct {
 }
 
 func drawArms(d *gg.Context, character Character, p Pose, mouse spot) {
-	keyTip := keyboardHand(p, character)
-	mouseTip := spot{mouse.x + 1.5, mouse.y - 21 + 7*math.Max(p.Input.Buttons[Left], p.Input.Buttons[Right])}
+	leftTip := leftPaw(p, character)
+	rightTip := p.Input.RightHand.Position
+	if rightTip == (spot{}) {
+		rightTip = mouseHand(mouse, max(p.Input.Buttons[Left], p.Input.Buttons[Right]))
+	}
+	if p.Input.RightHand.Key != NoKey {
+		rightTip.y--
+	}
 	if style, ok := seatedStyles[character]; ok {
-		drawSeatedArms(d, style, keyTip, mouseTip, seatedHasSnack(p))
+		drawSeatedArms(d, style, leftTip, rightTip, seatedHasSnack(p))
 		return
 	}
 
 	sleeve := armPalette{0x435784, 0x27243e, 0x879aba}
-	keyShoulder, mouseShoulder := spot{976, 557}, spot{713, 559}
-	drawArm(d, mouseShoulder, mouseTip, 26, 23, -22, sleeve)
-	drawArm(d, keyShoulder, keyTip, 25, 19, 19, sleeve)
-	drawCuff(d, keyShoulder, keyTip, 19, sleeve)
-	drawCuff(d, mouseShoulder, mouseTip, 23, sleeve)
-	drawMouseFingers(d, mouseTip, p.Input, sleeve.ink)
+	leftShoulder, rightShoulder := spot{976, 557}, spot{713, 559}
+	drawArm(d, rightShoulder, rightTip, 26, 23, -22, sleeve)
+	drawArm(d, leftShoulder, leftTip, 25, 19, 19, sleeve)
+	drawCuff(d, leftShoulder, leftTip, 19, sleeve)
+	drawCuff(d, rightShoulder, rightTip, 23, sleeve)
+	drawMouseFingers(d, rightTip, p.Input, sleeve.ink)
 }
 
-func keyboardHand(p Pose, character Character) spot {
-	hand := p.Input.Hand
+func leftPaw(p Pose, character Character) spot {
+	hand := p.Input.LeftHand.Position
 	if hand == (spot{}) {
-		hand = restingHand(character)
+		hand = restingLeftHand(character)
 	}
-	if p.Input.Target != NoKey {
+	if p.Input.LeftHand.Key != NoKey {
 		hand.y--
 		return hand
 	}
@@ -165,8 +171,8 @@ func drawSceneEffects(d *gg.Context, character Character, p Pose) {
 			star(d, x, y, (11+float64(i)*2)*math.Sin(t*math.Pi), tint, .9)
 		}
 	case Snack:
-		if character == Fish && p.Input.Target == NoKey {
-			hand := keyboardHand(p, character)
+		if character == Fish && p.Input.LeftHand.Key == NoKey {
+			hand := leftPaw(p, character)
 			x, y := hand.x+16, hand.y-22
 			oval(d, x, y, 13, 12, 0xffae6d, .95)
 			oval(d, x+3, y-10, 8, 3.4, 0x9fa869, .95)

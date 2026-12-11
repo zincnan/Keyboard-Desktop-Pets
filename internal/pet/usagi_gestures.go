@@ -54,7 +54,7 @@ func smoothProgress(t float64) float64 {
 }
 
 func seatedHasSnack(p Pose) bool {
-	return p.Mood == Snack && p.Input.Target == NoKey
+	return p.Mood == Snack && p.Input.LeftHand.Key == NoKey
 }
 
 func usagiSnackSize(progress float64) float64 {
@@ -88,7 +88,7 @@ func seatedEatingArm(shoulder, tip spot, progress float64) usagiArm {
 }
 
 func drawSeatedSnack(d *gg.Context, character Character, style seatedStyle, p Pose) {
-	arm := seatedEatingArm(style.keyShoulder, keyboardHand(p, character), p.Progress)
+	arm := seatedEatingArm(style.leftShoulder, leftPaw(p, character), p.Progress)
 	drawEatingArm(d, arm, style.palette)
 
 	size := usagiSnackSize(p.Progress)
@@ -97,7 +97,7 @@ func drawSeatedSnack(d *gg.Context, character Character, style seatedStyle, p Po
 	}
 	if p.Progress < snackPickupAt {
 		// The snack waits on the desk until the paw reaches the pickup point.
-		arm = seatedEatingArm(style.keyShoulder, snackPickup, snackPickupAt)
+		arm = seatedEatingArm(style.leftShoulder, snackPickup, snackPickupAt)
 	}
 	tip := usagiSnackCenter(arm)
 	oval(d, tip.x, tip.y, 14*size, 12*size, snackTint, 1)

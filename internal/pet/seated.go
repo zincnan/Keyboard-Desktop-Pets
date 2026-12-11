@@ -3,19 +3,19 @@ package pet
 import "image"
 
 type seatedStyle struct {
-	mouseShoulder, keyShoulder spot
-	rest, wave, bite           spot
-	palette                    armPalette
-	eyes                       [2]spot
-	eyeTint                    [2]uint32
-	eyeCover                   spot
-	cheeks                     [3]armCurve
-	icon                       image.Rectangle
+	rightShoulder, leftShoulder spot
+	rest, wave, bite            spot
+	palette                     armPalette
+	eyes                        [2]spot
+	eyeTint                     [2]uint32
+	eyeCover                    spot
+	cheeks                      [3]armCurve
+	icon                        image.Rectangle
 }
 
 var seatedStyles = map[Character]seatedStyle{
 	Usagi: {
-		mouseShoulder: spot{636, 563}, keyShoulder: spot{1012, 565},
+		rightShoulder: spot{636, 563}, leftShoulder: spot{1012, 565},
 		rest: spot{1026, 643}, wave: spot{1145, 455}, bite: spot{851, 501},
 		palette: usagiArmPalette,
 		eyes:    [2]spot{{760, 414}, {903, 414}}, eyeTint: [2]uint32{0xfde6d1, 0xfee5d1},
@@ -28,7 +28,7 @@ var seatedStyles = map[Character]seatedStyle{
 		icon: image.Rect(536, 18, 1126, 608),
 	},
 	Hachiware: {
-		mouseShoulder: spot{642, 567}, keyShoulder: spot{1011, 566},
+		rightShoulder: spot{642, 567}, leftShoulder: spot{1011, 566},
 		rest: spot{1025, 642}, wave: spot{1145, 448}, bite: spot{842, 494},
 		palette: armPalette{0xfbf4f0, 0x44251e, 0xfffaf6},
 		eyes:    [2]spot{{749, 423}, {904, 423}}, eyeTint: [2]uint32{0xfcf5f2, 0xfcf5f2},
@@ -41,7 +41,7 @@ var seatedStyles = map[Character]seatedStyle{
 		icon: image.Rect(547, 143, 1105, 701),
 	},
 	Chiikawa: {
-		mouseShoulder: spot{640, 567}, keyShoulder: spot{1004, 566},
+		rightShoulder: spot{640, 567}, leftShoulder: spot{1004, 566},
 		rest: spot{1014, 642}, wave: spot{1116, 477}, bite: spot{845, 482},
 		palette: armPalette{0xfcf5f3, 0x44251e, 0xfffaf7},
 		eyes:    [2]spot{{753, 413}, {910, 413}}, eyeTint: [2]uint32{0xfbf5f3, 0xfaf4f2},

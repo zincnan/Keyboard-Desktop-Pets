@@ -162,11 +162,8 @@ func (r *Renderer) Draw(character Character, pose Pose) *image.RGBA {
 	draw.Draw(canvas, canvas.Bounds(), r.desktop, image.Point{}, draw.Over)
 	drawActiveKeys(d, character, pose.Input)
 
-	mouse := spot{430 + pose.Input.Mouse.x, 748 + pose.Input.Mouse.y}
-	if seated {
-		mouse.x += 17
-		mouse.y -= 10
-	}
+	rest := restingMouse(character)
+	mouse := spot{rest.x + pose.Input.Mouse.x, rest.y + pose.Input.Mouse.y}
 	drawMouse(d, mouse, pose.Input)
 	drawArms(d, character, pose, mouse)
 	if seated {
@@ -178,7 +175,7 @@ func (r *Renderer) Draw(character Character, pose Pose) *image.RGBA {
 			drawSeatedSnack(d, character, style, pose)
 			// Keep the shoulder behind the cheek, with the arm in front as it eats.
 			shoulder := cheeks.Intersect(image.Rect(
-				int((style.keyShoulder.x-32-sceneLeft)*r.scaleX), cheeks.Min.Y,
+				int((style.leftShoulder.x-32-sceneLeft)*r.scaleX), cheeks.Min.Y,
 				cheeks.Max.X, int(606*r.scaleY),
 			))
 			draw.DrawMask(canvas, shoulder, layers.upper, shoulder.Min, layers.cheeks, shoulder.Min, draw.Over)

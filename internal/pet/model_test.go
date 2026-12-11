@@ -137,6 +137,21 @@ func TestFullSizePhysicalKeyboard(t *testing.T) {
 	if keyCenter(KeyIndex(0x52, 0, 0x60)).x >= keyCenter(KeyIndex(0x39, 0, 0x20)).x {
 		t.Fatal("numeric keypad should be on the viewer's left")
 	}
+	for _, tc := range []struct {
+		scan uint16
+		hand handSide
+	}{
+		{0x06, leftHand}, {0x07, rightHand}, // 5, 6
+		{0x14, leftHand}, {0x15, rightHand}, // T, Y
+		{0x22, leftHand}, {0x23, rightHand}, // G, H
+		{0x30, leftHand}, {0x31, rightHand}, // B, N
+		{0x39, leftHand}, {0x152, rightHand}, {0x11c, rightHand}, // Space, Insert, numpad Enter
+	} {
+		i := KeyIndex(tc.scan&0xff, (tc.scan>>8)*2, 0)
+		if got := keyboard[i].hand(); got != tc.hand {
+			t.Errorf("scan %#x (%s) assigned to hand %v, want %v", tc.scan, keyboard[i].label, got, tc.hand)
+		}
+	}
 }
 
 func TestKeyChordAndMouseAnimateIndependently(t *testing.T) {
@@ -154,33 +169,85 @@ func TestKeyChordAndMouseAnimateIndependently(t *testing.T) {
 	model.Scroll(-120, pressAt)
 	pose := model.Frame(pressAt.Add(75 * time.Millisecond))
 	if pose.Mood != Greeting ||
-		pose.Input.Keys[a] != 1 || pose.Input.Keys[ctrl] != 1 || pose.Input.Target != a ||
-		pose.Input.Buttons[Right] != 1 || pose.Input.WheelDirection != -1 ||
+		pose.Input.Keys[a] != 1 || pose.Input.Keys[ctrl] != 1 || pose.Input.LeftHand.Key != a ||
+		pose.Input.RightHand.Key != NoKey || pose.Input.Buttons[Right] != 1 || pose.Input.WheelDirection != -1 ||
 		pose.Input.Mouse.x >= 0 || pose.Input.Mouse.y <= 0 {
 		t.Fatalf("keyboard and mouse did not animate independently: %+v", pose.Input)
 	}
 	target := keyCenter(a)
-	if math.Hypot(pose.Input.Hand.x-target.x, pose.Input.Hand.y-target.y) > 20 {
-		t.Fatalf("paw missed its target: got %+v, want %+v", pose.Input.Hand, target)
+	if math.Hypot(pose.Input.LeftHand.Position.x-target.x, pose.Input.LeftHand.Position.y-target.y) > 20 {
+		t.Fatalf("paw missed its target: got %+v, want %+v", pose.Input.LeftHand.Position, target)
 	}
 
 	model.Key(a, true, start.Add(time.Second)) // Typematic repeat should keep a steady hold.
 	pose = model.Frame(start.Add(time.Second + 2*time.Millisecond))
-	if pose.Input.Keys[a] != 1 || pose.Input.Target != a {
+	if pose.Input.Keys[a] != 1 || pose.Input.LeftHand.Key != a {
 		t.Fatal("repeated key-down reset a held cap")
 	}
 	model.Key(a, false, start.Add(time.Second+20*time.Millisecond))
 	model.MouseButton(Right, false, start.Add(time.Second+20*time.Millisecond))
 	pose = model.Frame(start.Add(time.Second + 125*time.Millisecond))
 	if pose.Input.Keys[a] != 0 || pose.Input.Keys[ctrl] != 1 ||
-		pose.Input.Target != ctrl || pose.Input.Buttons[Right] != 0 {
+		pose.Input.LeftHand.Key != ctrl || pose.Input.Buttons[Right] != 0 {
 		t.Fatalf("releasing A disturbed the modifier or mouse state: %+v", pose.Input)
 	}
 
 	model.SetPaused(true, start.Add(2*time.Second))
 	pose = model.Frame(start.Add(2*time.Second + 35*time.Millisecond))
-	if pose.Input.Target != NoKey || pose.Input.Keys[ctrl] != 0 || pose.Input.Mouse != (spot{}) {
+	if pose.Input.LeftHand.Key != NoKey || pose.Input.Keys[ctrl] != 0 || pose.Input.Mouse != (spot{}) {
 		t.Fatalf("pause left a held input: %+v", pose.Input)
+	}
+}
+
+func TestRightHandLeavesMouseForKeyboard(t *testing.T) {
+	start := time.Now()
+	model := New(Usagi, start)
+	tick := func(ms int) InputFeedback {
+		return model.Frame(start.Add(time.Duration(ms) * time.Millisecond)).Input
+	}
+	leftKey, rightKey := KeyIndex(0x21, 0, 'F'), KeyIndex(0x24, 0, 'J')
+	model.MouseDelta(15, -9, start)
+	model.Scroll(120, start)
+	before := tick(80)
+	if before.Mouse == (spot{}) || before.WheelTravel == 0 {
+		t.Fatal("test mouse did not move before the chord")
+	}
+
+	model.Key(leftKey, true, start.Add(85*time.Millisecond))
+	model.Key(rightKey, true, start.Add(85*time.Millisecond))
+	model.MouseDelta(-7, 12, start.Add(86*time.Millisecond))
+	model.MouseButton(Left, true, start.Add(86*time.Millisecond))
+	model.Scroll(-120, start.Add(86*time.Millisecond))
+	during := tick(160)
+	if during.LeftHand.Key != leftKey || during.RightHand.Key != rightKey ||
+		during.Keys[leftKey] != 1 || during.Keys[rightKey] != 1 {
+		t.Fatalf("both hands should type the chord: %+v and %+v", during.LeftHand, during.RightHand)
+	}
+	rightTarget := keyCenter(rightKey)
+	if p := during.RightHand.Position; math.Hypot(p.x-rightTarget.x, p.y-rightTarget.y) > 20 {
+		t.Fatalf("right hand missed its key: got %+v, want %+v", p, rightTarget)
+	}
+	if during.Mouse != before.Mouse || during.WheelTravel != before.WheelTravel ||
+		during.Buttons[Left] != 0 || during.WheelPulse != 0 {
+		t.Fatal("mouse animated while the right hand was typing")
+	}
+	if held := tick(400); held.Mouse != before.Mouse {
+		t.Fatal("mouse drifted while the right key was held")
+	}
+
+	model.MouseButton(Left, false, start.Add(410*time.Millisecond))
+	model.Key(rightKey, false, start.Add(415*time.Millisecond))
+	returning := tick(520)
+	if returning.RightHand.Key != NoKey || returning.LeftHand.Key != leftKey ||
+		returning.WheelTravel != before.WheelTravel || returning.WheelPulse != 0 {
+		t.Fatal("releasing the right key disturbed the left hand or replayed scrolling")
+	}
+	model.MouseDelta(13, 7, start.Add(525*time.Millisecond))
+	model.MouseButton(Left, true, start.Add(525*time.Millisecond))
+	after := tick(600)
+	if after.LeftHand.Key != leftKey || after.RightHand.Key != NoKey ||
+		after.Mouse == returning.Mouse || after.Buttons[Left] != 1 {
+		t.Fatal("mouse did not resume independently after the right hand returned")
 	}
 }
 
@@ -227,7 +294,7 @@ func testStableTyping(t *testing.T, renderer *Renderer, character Character) {
 	regions := []image.Rectangle{
 		image.Rect(670, 65, 991, 300),    // ears and top of head
 		image.Rect(688, 300, 960, 488),   // face
-		image.Rect(515, 540, 565, 609),   // exposed chair on the mouse side
+		image.Rect(525, 535, 565, 560),   // exposed chair on the mouse side
 		image.Rect(1085, 492, 1100, 520), // exposed chair on the keyboard side
 	}
 	rest := image.NewRGBA(image.Rect(0, 0, Width, Height))
@@ -243,8 +310,12 @@ func testStableTyping(t *testing.T, renderer *Renderer, character Character) {
 			pose = model.Frame(when.Add(offset))
 		}
 		target := keyCenter(k)
-		if pose.Input.Target != k || math.Hypot(pose.Input.Hand.x-target.x, pose.Input.Hand.y-target.y) > 5 {
-			t.Fatalf("paw missed %q at %+v: %+v", keyboard[k].label, target, pose.Input.Hand)
+		hand := pose.Input.LeftHand
+		if i == 1 {
+			hand = pose.Input.RightHand
+		}
+		if hand.Key != k || math.Hypot(hand.Position.x-target.x, hand.Position.y-target.y) > 5 {
+			t.Fatalf("paw missed %q at %+v: %+v", keyboard[k].label, target, hand.Position)
 		}
 		pressed := renderer.Draw(character, pose)
 		for _, region := range regions {
