@@ -1,41 +1,57 @@
-# 桌面宠物
+<h1 align="center">Keyboard Desktop Pets</h1>
 
-Windows 桌宠默认显示乌萨奇的横向桌面，也可以切换为小八或吉伊。角色和键鼠一直出现在画面里。标准 104 键朝向角色，包括独立功能键、方向键和数字小键盘。
+<p align="center">
+  <strong>English</strong> &nbsp;·&nbsp;
+  <a href="README.zh-CN.md">简体中文</a> &nbsp;·&nbsp;
+  <a href="README.zh-TW.md">繁體中文</a> &nbsp;·&nbsp;
+  <a href="README.ja.md">日本語</a> &nbsp;·&nbsp;
+  <a href="README.ko.md">한국어</a>
+</p>
 
-在其他窗口操作键鼠时，对应的键帽和按钮同步按下、保持和恢复。按角色视角，左手负责主回车所在的键区及其左侧，包括 Esc 和 F1–F12。右手负责右侧的方向键、编辑区和数字小键盘。跨区组合键可以让两只手一起按。左手打字时，右手能同时操作鼠标。右手按键时，画面里的鼠标停在原位，松键后右手回到鼠标。打字时，角色的身体和椅子固定在桌前。输入仅以物理位置及当前按压状态保留在内存，用于驱动画面。
+<p align="center">When you type, your desktop pet types along. Usagi, Hachiware, and Chiikawa take turns keeping you company.</p>
 
-| 操作 | 效果 |
-| --- | --- |
-| 单击、双击宠物 | 弹跳、打招呼 |
-| 按住左键拖动宠物 | 更换位置 |
-| 右键宠物或托盘图标 | 选择角色、喂食、暂停全局互动、调整大小或退出 |
-| `Ctrl+Alt+M` | 打开菜单，用方向键和 Enter 操作 |
-| `Ctrl+Alt+R` | 按乌萨奇、小八、吉伊的顺序循环切换 |
-| `Ctrl+Alt+P` | 隐藏或显示宠物 |
-| `Ctrl+Alt+F` | 喂零食 |
+<p align="center">
+  <img src="docs/desktop-pets.png" width="920" alt="Usagi, Hachiware, and Chiikawa, from left to right, each with a keyboard and mouse">
+</p>
 
-键盘和鼠标的动作与眨眼、打招呼、喂食等角色动作独立播放。约 24 秒无输入会打哈欠，约 27 秒会睡着。角色、位置、大小和暂停状态保存到 `%APPDATA%\DesktopPet\settings.json`。
+<p align="center">
+  <a href="https://github.com/zincnan/Keyboard-Desktop-Pets/releases/latest/download/desktop-pet-windows-amd64.exe"><strong>Download for Windows x64</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/zincnan/Keyboard-Desktop-Pets/releases/latest/download/desktop-pet-windows-arm64.exe"><strong>Download for Windows ARM64</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://github.com/zincnan/Keyboard-Desktop-Pets/releases">Release history</a>
+</p>
 
-## 在 Linux 或 WSL 上编译
+<p>Choose x64 for an Intel or AMD PC, or ARM64 for a Windows on ARM device. Double-click the downloaded EXE to get started.</p>
 
-在装有 Go 1.23.4 或更高版本的终端执行下面的命令。
+<h2>Type together, take a snack break</h2>
 
-```sh
-./build.sh
-go test ./...
-```
+<p>Your pet mirrors all 104 keys, along with your mouse movements, clicks, and scrolling. Its left paw handles the main keyboard, and its right paw switches between the mouse, arrow keys, and number pad. Leave it idle for a bit and it yawns, then falls asleep. Input stays on your device and drives the animation.</p>
 
-输出位于 `dist/`。普通 Intel 或 AMD Windows 机器运行 `desktop-pet-windows-amd64.exe`，Windows on ARM 机器运行 `desktop-pet-windows-arm64.exe`。
+<table>
+  <thead>
+    <tr><th>What you want to do</th><th>How to do it</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Switch between Usagi, Hachiware, and Chiikawa</td><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>R</kbd></td></tr>
+    <tr><td>Say hello or give a snack</td><td>Double-click the pet to say hello, or press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>F</kbd> for a snack</td></tr>
+    <tr><td>Move the pet</td><td>Click and drag with the left mouse button</td></tr>
+    <tr><td>Resize or pause keyboard and mouse reactions</td><td>Right-click the pet or tray icon, or press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>M</kbd></td></tr>
+    <tr><td>Hide or bring back the pet</td><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>P</kbd></td></tr>
+  </tbody>
+</table>
 
-## 代码结构
+<details>
+  <summary><strong>Build from source and publish releases</strong></summary>
+  <p>Run these commands on Linux or WSL with Go 1.23.4 or later. The executables and asset credits will be in <code>dist/</code>.</p>
+  <pre>go test ./...
+./build.sh</pre>
+  <p>Pushes to <code>main</code> trigger GitHub Actions to test and build both architectures, then publish the EXEs and asset credits to Releases. The download links above point to the latest successful release.</p>
+</details>
 
-- `internal/pet/keyboard.go` 和 `input.go` 定义物理键位、按住和释放状态，并计算手的位置。
-- `internal/pet/render.go`、`arms.go` 和 `input_visuals.go` 绘制桌面、角色、手和键鼠，`seated.go` 为每位角色指定眼睛、肩膀和动作的位置。
-- `main_windows.go` 和 `controls_windows.go` 负责 Windows 窗口、托盘、键鼠及菜单。添加角色时沿用同一组动作状态，并为该角色绘制自己的姿态。
-
-## 角色素材
-
-- 乌萨奇、小八和吉伊的原角色由 Nagano 创作。桌前坐姿由 ImageGen 生成，双手和键鼠由程序分层绘制。小八和吉伊的底图参考官方造型与乌萨奇的坐姿和画风，提示词要求正面、透明背景、短躯干、橙色缝线椅及独立留给程序绘制的手部。小八保留蓝色尖耳与额头分色，吉伊保留白色小圆耳与粉色腮红。[动画官网角色介绍](https://www.anime-chiikawa.jp/chara.html)
-- 仓库保留了旧版的蓝色大肥鱼和乌萨奇帧图，来源分别为 YunYueSama 和 Lelecolele。上游将旧版乌萨奇帧图标注为粉丝自制个人学习、自用素材。[DeepSeek Q 版鲸鱼娘帧图](https://github.com/YunYueSama/codex-deepseek-pet/blob/main/codex-deepseek-pet/spritesheet.webp) · [旧版乌萨奇帧图](https://github.com/Lelecolele/pet_chiikawa/tree/main/pets/usagi)
-
-完整素材署名和许可文本随构建输出，程序的「角色素材署名」菜单也可查看。
+<details>
+  <summary><strong>Characters and asset credits</strong></summary>
+  <p>Nagano created Usagi, Hachiware, and Chiikawa. ImageGen made the seated sprites based on their character designs. The app draws the keyboard, mouse, and animated paws. <a href="https://www.anime-chiikawa.jp/chara.html">Official anime character guide</a></p>
+  <p>The legacy Blue Whale and Usagi sprites in this repository are by YunYueSama and Lelecolele, respectively. The original Usagi sprite project describes its art as fan-made for personal learning and use. <a href="https://github.com/YunYueSama/codex-deepseek-pet/blob/main/codex-deepseek-pet/spritesheet.webp">Blue Whale sprites</a> · <a href="https://github.com/Lelecolele/pet_chiikawa/tree/main/pets/usagi">Legacy Usagi sprites</a></p>
+  <p>You can also find the credits under 「角色素材署名」 in the app menu. <a href="internal/pet/assets/CREDITS.txt">Asset credits</a> · <a href="internal/pet/assets/blue-fish-LICENSE.txt">Blue Whale asset license</a></p>
+</details>

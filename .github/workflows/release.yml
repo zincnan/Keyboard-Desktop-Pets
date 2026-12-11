@@ -1,0 +1,59 @@
+name: Release Windows executables
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: windows-release-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: go.sum
+      - name: Test
+        run: go test ./...
+      - name: Build Windows x64 and ARM64
+        run: ./build.sh
+      - name: Publish Windows executables
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          main_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          if [[ "$GITHUB_SHA" != "$main_sha" ]]; then
+            echo "A newer commit is on main. Skipping this release."
+            exit 0
+          fi
+
+          tag="build-$GITHUB_SHA"
+          if is_draft="$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null)"; then
+            if [[ "$is_draft" != true ]]; then
+              echo "This commit already has a published release."
+              exit 0
+            fi
+          else
+            gh release create "$tag" --target "$GITHUB_SHA" --draft \
+              --title "Desktop Pets ${GITHUB_SHA:0:12}" \
+              --notes "Built from [${GITHUB_SHA:0:12}]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/commit/$GITHUB_SHA) on main."
+          fi
+
+          gh release upload "$tag" --clobber \
+            dist/desktop-pet-windows-amd64.exe \
+            dist/desktop-pet-windows-arm64.exe \
+            dist/asset-credits.txt
+          gh release edit "$tag" --draft=false --latest
