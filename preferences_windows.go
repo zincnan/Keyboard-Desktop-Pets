@@ -31,7 +31,7 @@ func readPreferences(path string) preferences {
 			saved = preferences{}
 		}
 	}
-	if saved.Character != pet.Usagi && saved.Character != pet.Fish {
+	if !saved.Character.Selectable() {
 		saved.Character = pet.Usagi
 	}
 	switch saved.Scale {

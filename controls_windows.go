@@ -10,9 +10,7 @@ import (
 )
 
 const (
-	menuFish = 101 + iota
-	menuUsagi
-	menuGreeting
+	menuGreeting = 103 + iota
 	menuSnack
 	menuPause
 	menuVisibility
@@ -23,7 +21,10 @@ const (
 	menuScale125
 	menuScale150
 	menuCredits
+	menuNextCharacter
 )
+
+const menuCharacterFirst = 200
 
 var (
 	getAsyncKeyState = user32.NewProc("GetAsyncKeyState")
@@ -185,11 +186,7 @@ func (a *application) shortcut(id uintptr, now time.Time) {
 	case hotMenu:
 		a.openMenu(a.menuAnchor())
 	case hotSwitch:
-		if a.model.Character == pet.Fish {
-			a.command(menuUsagi, now)
-		} else {
-			a.command(menuFish, now)
-		}
+		a.command(menuNextCharacter, now)
 	case hotVisibility:
 		a.command(menuVisibility, now)
 	case hotSnack:
@@ -289,8 +286,10 @@ func (a *application) openMenu(at point) {
 	}
 	defer destroyMenu.Call(menu)
 
-	menuItem(menu, menuFish, pet.Fish.Name(), a.model.Character == pet.Fish)
-	menuItem(menu, menuUsagi, a.label(pet.Usagi.Name(), hotSwitch, "Ctrl+Alt+R"), a.model.Character == pet.Usagi)
+	for i, character := range pet.DesktopCharacters() {
+		menuItem(menu, menuCharacterFirst+uintptr(i), character.Name(), a.model.Character == character)
+	}
+	menuItem(menu, menuNextCharacter, a.label("切换到下一只", hotSwitch, "Ctrl+Alt+R"), false)
 	appendMenu.Call(menu, menuSeparator, 0, 0)
 	menuItem(menu, menuGreeting, "打招呼", false)
 	menuItem(menu, menuSnack, a.label("喂零食", hotSnack, "Ctrl+Alt+F"), false)
@@ -332,22 +331,14 @@ func (a *application) openMenu(at point) {
 }
 
 func (a *application) command(id uintptr, now time.Time) {
+	characters := pet.DesktopCharacters()
+	if id >= menuCharacterFirst && id < menuCharacterFirst+uintptr(len(characters)) {
+		a.selectCharacter(characters[id-menuCharacterFirst], now)
+		return
+	}
 	switch id {
-	case menuFish, menuUsagi:
-		character := pet.Fish
-		if id == menuUsagi {
-			character = pet.Usagi
-		}
-		if a.model.Character != character {
-			a.preferences.Character = character
-			a.model.Select(character, now)
-			a.model.SetPaused(a.preferences.Paused, now)
-			a.addTray()
-			a.save()
-		} else {
-			a.model.React(pet.Greeting, now)
-		}
-		a.setVisible(true)
+	case menuNextCharacter:
+		a.selectCharacter(a.model.Character.Next(), now)
 	case menuGreeting:
 		a.setVisible(true)
 		a.model.React(pet.Greeting, now)
@@ -385,4 +376,17 @@ func (a *application) command(id uintptr, now time.Time) {
 	case menuExit:
 		destroyWindow.Call(a.window)
 	}
+}
+
+func (a *application) selectCharacter(character pet.Character, now time.Time) {
+	if a.model.Character != character {
+		a.preferences.Character = character
+		a.model.Select(character, now)
+		a.model.SetPaused(a.preferences.Paused, now)
+		a.addTray()
+		a.save()
+	} else {
+		a.model.React(pet.Greeting, now)
+	}
+	a.setVisible(true)
 }

@@ -13,8 +13,8 @@ type armPalette struct {
 func drawArms(d *gg.Context, character Character, p Pose, mouse spot) {
 	keyTip := keyboardHand(p, character)
 	mouseTip := spot{mouse.x + 1.5, mouse.y - 21 + 7*math.Max(p.Input.Buttons[Left], p.Input.Buttons[Right])}
-	if character == Usagi {
-		drawUsagiArms(d, keyTip, mouseTip)
+	if style, ok := seatedStyles[character]; ok {
+		drawSeatedArms(d, style, keyTip, mouseTip, seatedHasSnack(p))
 		return
 	}
 
@@ -37,18 +37,20 @@ func keyboardHand(p Pose, character Character) spot {
 		return hand
 	}
 	hop := math.Sin(math.Pi * p.Progress)
+	style, seated := seatedStyles[character]
 	switch p.Mood {
 	case Greeting:
+		if seated {
+			return seatedWaveHand(hand, style.wave, p.Progress)
+		}
 		hand.x += hop * (33 + math.Sin(p.Progress*26)*24)
 		hand.y -= hop * 126
 	case Snack:
-		if character == Usagi {
-			hand.x += hop * 47
-			hand.y -= hop * 83
-		} else {
-			hand.x -= hop * 61
-			hand.y -= hop * 119
+		if seated {
+			return seatedSnackHand(hand, style.bite, p.Progress)
 		}
+		hand.x -= hop * 61
+		hand.y -= hop * 119
 	case Curious:
 		hand.y -= hop * 33
 	case Dragged:
@@ -131,7 +133,7 @@ func drawCuff(d *gg.Context, shoulder, tip spot, radius float64, palette armPale
 	d.Pop()
 }
 
-func drawUsagiFace(d *gg.Context, p Pose) {
+func drawSeatedFace(d *gg.Context, style seatedStyle, p Pose) {
 	phase := math.Mod(p.Time+4.5, 5.6)
 	if phase < 5.42 && p.Mood != Sleeping && p.Mood != Yawn {
 		return
@@ -139,16 +141,13 @@ func drawUsagiFace(d *gg.Context, p Pose) {
 	if p.Mood == Yawn && (p.Progress < .27 || p.Progress > .77) {
 		return
 	}
-	for i, pos := range []spot{{760, 414}, {903, 414}} {
+	for i, pos := range style.eyes {
 		x, y := pos.x, pos.y
-		tint := uint32(0xfee5d1)
-		if i == 0 {
-			tint = 0xfde6d1
-		}
-		oval(d, x, y, 33, 34, tint, 1)
-		d.MoveTo(x-20, y+5)
-		d.QuadraticTo(x, y+21, x+20, y+5)
-		stroke(d, 0x45251e, 7)
+		magnitude := style.eyeCover.x / 33
+		oval(d, x, y, style.eyeCover.x, style.eyeCover.y, style.eyeTint[i], 1)
+		d.MoveTo(x-20*magnitude, y+5)
+		d.QuadraticTo(x, y+21*magnitude, x+20*magnitude, y+5)
+		stroke(d, style.palette.ink, 7)
 	}
 }
 
@@ -166,7 +165,7 @@ func drawSceneEffects(d *gg.Context, character Character, p Pose) {
 			star(d, x, y, (11+float64(i)*2)*math.Sin(t*math.Pi), tint, .9)
 		}
 	case Snack:
-		if p.Input.Target == NoKey {
+		if character == Fish && p.Input.Target == NoKey {
 			hand := keyboardHand(p, character)
 			x, y := hand.x+16, hand.y-22
 			oval(d, x, y, 13, 12, 0xffae6d, .95)

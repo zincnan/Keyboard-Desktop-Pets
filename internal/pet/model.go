@@ -8,15 +8,45 @@ import (
 type Character string
 
 const (
-	Fish  Character = "blue-fish"
-	Usagi Character = "usagi"
+	Fish      Character = "blue-fish"
+	Usagi     Character = "usagi"
+	Hachiware Character = "hachiware"
+	Chiikawa  Character = "chiikawa"
 )
 
 func (c Character) Name() string {
-	if c == Usagi {
+	switch c {
+	case Usagi:
 		return "乌萨奇"
+	case Hachiware:
+		return "小八"
+	case Chiikawa:
+		return "吉伊"
 	}
 	return "蓝色大肥鱼"
+}
+
+func DesktopCharacters() [3]Character {
+	return [3]Character{Usagi, Hachiware, Chiikawa}
+}
+
+func (c Character) Selectable() bool {
+	for _, character := range DesktopCharacters() {
+		if c == character {
+			return true
+		}
+	}
+	return false
+}
+
+func (c Character) Next() Character {
+	characters := DesktopCharacters()
+	for i, character := range characters {
+		if c == character {
+			return characters[(i+1)%len(characters)]
+		}
+	}
+	return characters[0]
 }
 
 type Mood uint8

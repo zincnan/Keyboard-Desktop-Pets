@@ -30,8 +30,20 @@ var workstationPNG []byte
 //go:embed assets/usagi-torso.png
 var usagiTorsoPNG []byte
 
+//go:embed assets/hachiware-workstation.png
+var hachiwarePNG []byte
+
+//go:embed assets/chiikawa-workstation.png
+var chiikawaPNG []byte
+
 type workstation struct {
-	upper, desk *image.RGBA
+	upper map[Character]*image.RGBA
+	desk  *image.RGBA
+}
+
+type seatedLayers struct {
+	upper  *image.RGBA
+	cheeks *image.Alpha
 }
 
 var loadWorkstation = sync.OnceValues(func() (workstation, error) {
@@ -59,15 +71,32 @@ var loadWorkstation = sync.OnceValues(func() (workstation, error) {
 	upper := slice(0, tableTop)
 	// The original backdrop and face are retained outside the edited torso patch.
 	draw.Draw(upper, torsoArea, torso, torso.Bounds().Min, draw.Src)
-	return workstation{upper: upper, desk: slice(tableTop, sceneHeight)}, nil
+	layers := map[Character]*image.RGBA{Usagi: upper}
+	for _, asset := range []struct {
+		character Character
+		png       []byte
+		x         int
+	}{{Hachiware, hachiwarePNG, 12}, {Chiikawa, chiikawaPNG, 31}} {
+		scene, err := png.Decode(bytes.NewReader(asset.png))
+		if err != nil {
+			return workstation{}, fmt.Errorf("load %s workstation: %w", asset.character, err)
+		}
+		if scene.Bounds().Size() != image.Pt(sceneWidth, sceneHeight) {
+			return workstation{}, fmt.Errorf("unexpected %s workstation dimensions %v", asset.character, scene.Bounds().Size())
+		}
+		// Register the face and seat over the shared desktop.
+		layer := image.NewRGBA(image.Rect(0, 0, sceneWidth, tableTop))
+		draw.Draw(layer, layer.Bounds(), scene, image.Pt(-asset.x, 0), draw.Src)
+		layers[asset.character] = layer
+	}
+	return workstation{upper: layers, desk: slice(tableTop, sceneHeight)}, nil
 })
 
 type Renderer struct {
 	dc             *gg.Context
 	base           workstation
 	whale          artwork
-	upper          *image.RGBA
-	cheeks         *image.Alpha
+	seated         map[Character]seatedLayers
 	desktop        *image.RGBA
 	whaleFrames    map[image.Image]*image.RGBA
 	scaleX, scaleY float64
@@ -100,11 +129,14 @@ func NewRenderer(width, height int) (*Renderer, error) {
 	board.Scale(scaleX, scaleY)
 	board.Translate(-sceneLeft, 0)
 	drawKeyboard(board)
-	upper := image.NewRGBA(image.Rect(0, 0, width, top))
-	xdraw.ApproxBiLinear.Scale(upper, upper.Bounds(), base.upper, visibleScene(base.upper.Bounds()), draw.Src, nil)
+	seated := make(map[Character]seatedLayers, len(base.upper))
+	for character, layer := range base.upper {
+		upper := image.NewRGBA(image.Rect(0, 0, width, top))
+		xdraw.ApproxBiLinear.Scale(upper, upper.Bounds(), layer, visibleScene(layer.Bounds()), draw.Src, nil)
+		seated[character] = seatedLayers{upper, seatedCheekMask(seatedStyles[character], width, height, scaleX, scaleY)}
+	}
 	return &Renderer{
-		dc: dc, base: base, whale: whale, upper: upper, desktop: desktop,
-		cheeks:      usagiCheekMask(width, height, scaleX, scaleY),
+		dc: dc, base: base, whale: whale, seated: seated, desktop: desktop,
 		whaleFrames: make(map[image.Image]*image.RGBA), scaleX: scaleX, scaleY: scaleY,
 	}, nil
 }
@@ -121,8 +153,9 @@ func (r *Renderer) Draw(character Character, pose Pose) *image.RGBA {
 	d.Push()
 	d.Scale(r.scaleX, r.scaleY)
 	d.Translate(-sceneLeft, 0)
-	if character == Usagi {
-		draw.Draw(canvas, r.upper.Bounds(), r.upper, image.Point{}, draw.Src)
+	layers, seated := r.seated[character]
+	if seated {
+		draw.Draw(canvas, layers.upper.Bounds(), layers.upper, image.Point{}, draw.Src)
 	} else {
 		r.drawWhale(canvas, pose)
 	}
@@ -130,16 +163,26 @@ func (r *Renderer) Draw(character Character, pose Pose) *image.RGBA {
 	drawActiveKeys(d, character, pose.Input)
 
 	mouse := spot{430 + pose.Input.Mouse.x, 748 + pose.Input.Mouse.y}
-	if character == Usagi {
+	if seated {
 		mouse.x += 17
 		mouse.y -= 10
 	}
 	drawMouse(d, mouse, pose.Input)
 	drawArms(d, character, pose, mouse)
-	if character == Usagi {
-		cheeks := r.cheeks.Bounds()
-		draw.DrawMask(canvas, cheeks, r.upper, cheeks.Min, r.cheeks, cheeks.Min, draw.Over)
-		drawUsagiFace(d, pose)
+	if seated {
+		style := seatedStyles[character]
+		cheeks := layers.cheeks.Bounds()
+		draw.DrawMask(canvas, cheeks, layers.upper, cheeks.Min, layers.cheeks, cheeks.Min, draw.Over)
+		drawSeatedFace(d, style, pose)
+		if seatedHasSnack(pose) {
+			drawSeatedSnack(d, character, style, pose)
+			// Keep the shoulder behind the cheek, with the arm in front as it eats.
+			shoulder := cheeks.Intersect(image.Rect(
+				int((style.keyShoulder.x-32-sceneLeft)*r.scaleX), cheeks.Min.Y,
+				cheeks.Max.X, int(606*r.scaleY),
+			))
+			draw.DrawMask(canvas, shoulder, layers.upper, shoulder.Min, layers.cheeks, shoulder.Min, draw.Over)
+		}
 	}
 	drawSceneEffects(d, character, pose)
 	d.Pop()
@@ -173,9 +216,10 @@ func (r *Renderer) DrawIcon(character Character) *image.RGBA {
 	canvas := d.Image().(*image.RGBA)
 	clear(canvas.Pix)
 	d.Push()
-	if character == Usagi {
-		d.Scale(float64(d.Width())/590, float64(d.Height())/590)
-		d.DrawImage(r.base.upper, -536, -18)
+	if style, ok := seatedStyles[character]; ok {
+		crop := style.icon
+		d.Scale(float64(d.Width())/float64(crop.Dx()), float64(d.Height())/float64(crop.Dy()))
+		d.DrawImage(r.base.upper[character], -crop.Min.X, -crop.Min.Y)
 	} else {
 		f := r.whale.frame(Idle, 0)
 		b := f.Bounds().Min

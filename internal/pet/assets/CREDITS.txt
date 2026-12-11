@@ -6,9 +6,10 @@
 使用上游完整 WebP 帧图，桌宠自行选择动作帧和播放时机。
 素材说明 https://github.com/YunYueSama/codex-deepseek-pet/blob/main/ASSET_LICENSE.md
 
-乌萨奇（《吉伊卡哇》）
+乌萨奇、小八和吉伊（《吉伊卡哇》）
 原角色作者 ナガノ（Nagano）
 桌前坐姿底图由 ImageGen 根据项目确认的样图生成，手部和键鼠由程序绘制。
+小八和吉伊的角色造型参考动画官网 https://www.anime-chiikawa.jp/chara.html
 旧版桌宠帧图 Lelecolele / pet_chiikawa
 来源 https://github.com/Lelecolele/pet_chiikawa/tree/main/pets/usagi
 上游将该帧图说明为粉丝自制个人学习、自用素材。

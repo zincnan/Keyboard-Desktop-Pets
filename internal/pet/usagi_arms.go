@@ -11,11 +11,13 @@ var usagiArmPalette = armPalette{0xfde5ce, 0x45251e, 0xffeedb}
 
 // The two arms share a profile, with the shoulder hidden inside the body.
 // The curved stroke follows the face from the inside before the forearm appears.
-func drawUsagiArms(d *gg.Context, keyTip, mouseTip spot) {
-	mouse := newUsagiArm(spot{636, 563}, mouseTip, -1)
-	key := newUsagiArm(spot{1012, 565}, keyTip, 1)
-	drawUsagiArm(d, mouse, usagiArmPalette)
-	drawUsagiArm(d, key, usagiArmPalette)
+func drawSeatedArms(d *gg.Context, style seatedStyle, keyTip, mouseTip spot, eating bool) {
+	mouse := newUsagiArm(style.mouseShoulder, mouseTip, -1)
+	drawUsagiArm(d, mouse, style.palette)
+	if !eating {
+		key := newUsagiArm(style.keyShoulder, keyTip, 1)
+		drawUsagiArm(d, key, style.palette)
+	}
 }
 
 type armCurve [4]spot
@@ -55,9 +57,9 @@ func newUsagiArm(start, tip spot, outside float64) usagiArm {
 	if cross > 0 {
 		// For the numpad, keep the shoulder at the outer cheek. Then round the
 		// elbow and bring the wrist back across the desk below the face.
-		crossElbow := spot{1027, 640}
-		crossUpper := armCurve{start, {1045, 577}, {1052, 624}, crossElbow}
-		crossForearm := armCurve{crossElbow, {991, 660}, {palm.x - 91*direction.x, palm.y - 91*direction.y}, palm}
+		crossElbow := spot{start.x + 15, 640}
+		crossUpper := armCurve{start, {start.x + 33, start.y + 12}, {start.x + 40, 624}, crossElbow}
+		crossForearm := armCurve{crossElbow, {start.x - 21, 660}, {palm.x - 91*direction.x, palm.y - 91*direction.y}, palm}
 		for i := range upper {
 			upper[i] = mixSpot(upper[i], crossUpper[i], cross)
 			forearm[i] = mixSpot(forearm[i], crossForearm[i], cross)
@@ -148,21 +150,23 @@ func drawCurveSide(d *gg.Context, points []spot, startDir, endDir spot) {
 	d.QuadraticTo(last.x-endDir.x*length, last.y-endDir.y*length, last.x, last.y)
 }
 
-func usagiCheekMask(width, height int, scaleX, scaleY float64) *image.Alpha {
+func seatedCheekMask(style seatedStyle, width, height int, scaleX, scaleY float64) *image.Alpha {
 	d := gg.NewContext(width, height)
 	d.Scale(scaleX, scaleY)
 	d.Translate(-sceneLeft, 0)
 	// Trace the lower outline of the baked face so the shoulders meet it from behind.
-	d.MoveTo(570, 463)
-	d.CubicTo(571, 529, 620, 576, 690, 600)
-	d.QuadraticTo(826, 641, 978, 598)
-	d.CubicTo(1036, 574, 1074, 523, 1080, 463)
+	first := style.cheeks[0][0]
+	last := style.cheeks[len(style.cheeks)-1][3]
+	d.MoveTo(first.x, first.y)
+	for _, curve := range style.cheeks {
+		d.CubicTo(curve[1].x, curve[1].y, curve[2].x, curve[2].y, curve[3].x, curve[3].y)
+	}
 	d.ClosePath()
 	d.SetRGB(1, 1, 1)
 	d.Fill()
 	bounds := image.Rect(
-		int((567-sceneLeft)*scaleX), int(461*scaleY),
-		int(math.Ceil((1083-sceneLeft)*scaleX)), int(math.Ceil(627*scaleY)),
+		int((first.x-3-sceneLeft)*scaleX), int((min(first.y, last.y)-2)*scaleY),
+		int(math.Ceil((last.x+3-sceneLeft)*scaleX)), int(math.Ceil(tableTop*scaleY)),
 	)
 	return d.AsMask().SubImage(bounds).(*image.Alpha)
 }

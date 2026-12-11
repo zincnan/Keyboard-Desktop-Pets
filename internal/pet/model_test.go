@@ -47,13 +47,14 @@ func TestModelTransitions(t *testing.T) {
 	}
 }
 
-func TestBothCharactersFitCanvas(t *testing.T) {
+func TestCharactersFitCanvas(t *testing.T) {
 	renderer, err := NewRenderer(Width, Height)
 	if err != nil {
 		t.Fatal(err)
 	}
 	start := time.Now()
-	for _, character := range []Character{Fish, Usagi} {
+	characters := DesktopCharacters()
+	for _, character := range append(characters[:], Fish) {
 		for _, mood := range []Mood{Clicked, Scrolled, Curious, Greeting, Snack, Waking} {
 			model := New(character, start)
 			model.React(mood, start)
@@ -63,6 +64,17 @@ func TestBothCharactersFitCanvas(t *testing.T) {
 				checkBounds(t, renderer.Draw(character, frame), character, mood)
 			}
 		}
+	}
+}
+
+func TestDesktopCharacterCycle(t *testing.T) {
+	for _, pair := range [][2]Character{{Usagi, Hachiware}, {Hachiware, Chiikawa}, {Chiikawa, Usagi}} {
+		if !pair[0].Selectable() || pair[0].Next() != pair[1] {
+			t.Fatalf("expected %q to cycle to %q", pair[0], pair[1])
+		}
+	}
+	if Fish.Selectable() || Fish.Next() != Usagi {
+		t.Fatal("the legacy character should fall back to Usagi")
 	}
 }
 
@@ -196,21 +208,30 @@ func TestFastTapRendersDepressedCap(t *testing.T) {
 	}
 }
 
-func TestUsagiAndChairStayPutWhileReaching(t *testing.T) {
+func TestSeatedCharactersAndChairStayPutWhileReaching(t *testing.T) {
 	renderer, err := NewRenderer(Width, Height)
 	if err != nil {
 		t.Fatal(err)
 	}
+	for _, character := range DesktopCharacters() {
+		t.Run(string(character), func(t *testing.T) {
+			testStableTyping(t, renderer, character)
+		})
+	}
+}
+
+func testStableTyping(t *testing.T, renderer *Renderer, character Character) {
+	t.Helper()
 	start := time.Now()
-	model := New(Usagi, start)
+	model := New(character, start)
 	regions := []image.Rectangle{
-		image.Rect(705, 65, 980, 263),    // ears
+		image.Rect(670, 65, 991, 300),    // ears and top of head
 		image.Rect(688, 300, 960, 488),   // face
 		image.Rect(515, 540, 565, 609),   // exposed chair on the mouse side
 		image.Rect(1085, 492, 1100, 520), // exposed chair on the keyboard side
 	}
 	rest := image.NewRGBA(image.Rect(0, 0, Width, Height))
-	draw.Draw(rest, rest.Bounds(), renderer.Draw(Usagi, model.Frame(start)), image.Point{}, draw.Src)
+	draw.Draw(rest, rest.Bounds(), renderer.Draw(character, model.Frame(start)), image.Point{}, draw.Src)
 	for i, k := range []int{
 		KeyIndex(0x01, 0, 0x1b), // Escape at the far edge, viewed from the front.
 		KeyIndex(0x1c, 2, 0x0d), // Numpad Enter at the opposite edge.
@@ -225,7 +246,7 @@ func TestUsagiAndChairStayPutWhileReaching(t *testing.T) {
 		if pose.Input.Target != k || math.Hypot(pose.Input.Hand.x-target.x, pose.Input.Hand.y-target.y) > 5 {
 			t.Fatalf("paw missed %q at %+v: %+v", keyboard[k].label, target, pose.Input.Hand)
 		}
-		pressed := renderer.Draw(Usagi, pose)
+		pressed := renderer.Draw(character, pose)
 		for _, region := range regions {
 			for y := (region.Min.Y * Height) / sceneHeight; y < (region.Max.Y*Height)/sceneHeight; y++ {
 				for x := ((region.Min.X - sceneLeft) * Width) / (sceneWidth - sceneLeft); x < ((region.Max.X-sceneLeft)*Width)/(sceneWidth-sceneLeft); x++ {

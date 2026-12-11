@@ -79,8 +79,8 @@ type inputActivity struct {
 }
 
 func restingHand(character Character) spot {
-	if character == Usagi {
-		return spot{1026, 643}
+	if style, ok := seatedStyles[character]; ok {
+		return style.rest
 	}
 	return spot{970, 649}
 }
