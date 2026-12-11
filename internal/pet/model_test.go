@@ -141,16 +141,25 @@ func TestFullSizePhysicalKeyboard(t *testing.T) {
 		scan uint16
 		hand handSide
 	}{
-		{0x06, leftHand}, {0x07, rightHand}, // 5, 6
-		{0x14, leftHand}, {0x15, rightHand}, // T, Y
-		{0x22, leftHand}, {0x23, rightHand}, // G, H
-		{0x30, leftHand}, {0x31, rightHand}, // B, N
-		{0x39, leftHand}, {0x152, rightHand}, {0x11c, rightHand}, // Space, Insert, numpad Enter
+		{0x15, leftHand}, {0x23, leftHand}, {0x24, leftHand}, // Y, H, J
+		{0x58, leftHand}, {0x137, rightHand}, // F12, Print Screen
+		{0x0e, leftHand}, {0x2b, leftHand}, {0x1c, leftHand}, // Backspace, backslash, Enter
+		{0x36, leftHand}, {0x11d, leftHand}, // Right Shift and Ctrl
+		{0x14b, rightHand}, {0x152, rightHand}, {0x11c, rightHand}, // Left Arrow, Insert, numpad Enter
 	} {
 		i := KeyIndex(tc.scan&0xff, (tc.scan>>8)*2, 0)
 		if got := keyboard[i].hand(); got != tc.hand {
 			t.Errorf("scan %#x (%s) assigned to hand %v, want %v", tc.scan, keyboard[i].label, got, tc.hand)
 		}
+	}
+	var rightKeys int
+	for _, key := range keyboard {
+		if key.hand() == rightHand {
+			rightKeys++
+		}
+	}
+	if rightKeys != 30 {
+		t.Fatalf("right paw has %d keys, want 30", rightKeys)
 	}
 }
 
@@ -158,38 +167,38 @@ func TestKeyChordAndMouseAnimateIndependently(t *testing.T) {
 	start := time.Now()
 	model := New(Usagi, start)
 	model.React(Greeting, start)
-	a := KeyIndex(0x1e, 0, 'A')
+	j := KeyIndex(0x24, 0, 'J')
 	ctrl := KeyIndex(0x1d, 0, 0x11)
 	pressAt := start.Add(40 * time.Millisecond)
 
 	model.Key(ctrl, true, pressAt)
-	model.Key(a, true, pressAt.Add(time.Millisecond))
+	model.Key(j, true, pressAt.Add(time.Millisecond))
 	model.MouseDelta(-15, 8, pressAt)
 	model.MouseButton(Right, true, pressAt)
 	model.Scroll(-120, pressAt)
 	pose := model.Frame(pressAt.Add(75 * time.Millisecond))
 	if pose.Mood != Greeting ||
-		pose.Input.Keys[a] != 1 || pose.Input.Keys[ctrl] != 1 || pose.Input.LeftHand.Key != a ||
+		pose.Input.Keys[j] != 1 || pose.Input.Keys[ctrl] != 1 || pose.Input.LeftHand.Key != j ||
 		pose.Input.RightHand.Key != NoKey || pose.Input.Buttons[Right] != 1 || pose.Input.WheelDirection != -1 ||
 		pose.Input.Mouse.x >= 0 || pose.Input.Mouse.y <= 0 {
 		t.Fatalf("keyboard and mouse did not animate independently: %+v", pose.Input)
 	}
-	target := keyCenter(a)
+	target := keyCenter(j)
 	if math.Hypot(pose.Input.LeftHand.Position.x-target.x, pose.Input.LeftHand.Position.y-target.y) > 20 {
 		t.Fatalf("paw missed its target: got %+v, want %+v", pose.Input.LeftHand.Position, target)
 	}
 
-	model.Key(a, true, start.Add(time.Second)) // Typematic repeat should keep a steady hold.
+	model.Key(j, true, start.Add(time.Second)) // Typematic repeat should keep a steady hold.
 	pose = model.Frame(start.Add(time.Second + 2*time.Millisecond))
-	if pose.Input.Keys[a] != 1 || pose.Input.LeftHand.Key != a {
+	if pose.Input.Keys[j] != 1 || pose.Input.LeftHand.Key != j {
 		t.Fatal("repeated key-down reset a held cap")
 	}
-	model.Key(a, false, start.Add(time.Second+20*time.Millisecond))
+	model.Key(j, false, start.Add(time.Second+20*time.Millisecond))
 	model.MouseButton(Right, false, start.Add(time.Second+20*time.Millisecond))
 	pose = model.Frame(start.Add(time.Second + 125*time.Millisecond))
-	if pose.Input.Keys[a] != 0 || pose.Input.Keys[ctrl] != 1 ||
+	if pose.Input.Keys[j] != 0 || pose.Input.Keys[ctrl] != 1 ||
 		pose.Input.LeftHand.Key != ctrl || pose.Input.Buttons[Right] != 0 {
-		t.Fatalf("releasing A disturbed the modifier or mouse state: %+v", pose.Input)
+		t.Fatalf("releasing J disturbed the modifier or mouse state: %+v", pose.Input)
 	}
 
 	model.SetPaused(true, start.Add(2*time.Second))
@@ -205,7 +214,7 @@ func TestRightHandLeavesMouseForKeyboard(t *testing.T) {
 	tick := func(ms int) InputFeedback {
 		return model.Frame(start.Add(time.Duration(ms) * time.Millisecond)).Input
 	}
-	leftKey, rightKey := KeyIndex(0x21, 0, 'F'), KeyIndex(0x24, 0, 'J')
+	leftKey, rightKey := KeyIndex(0x1c, 0, 0x0d), KeyIndex(0x4b, 2, 0x25)
 	model.MouseDelta(15, -9, start)
 	model.Scroll(120, start)
 	before := tick(80)
