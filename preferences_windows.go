@@ -13,7 +13,16 @@ type preferences struct {
 	Position  *point        `json:"position,omitempty"`
 	Scale     int           `json:"scale"`
 	Paused    bool          `json:"paused"`
+	Language  language      `json:"language"`
+	MenuStyle menuStyle     `json:"menu_style"`
 }
+
+const (
+	minScale = 25
+	maxScale = 300
+)
+
+func validScale(scale int) bool { return scale >= minScale && scale <= maxScale }
 
 func configurationPath() (string, error) {
 	root, err := os.UserConfigDir()
@@ -34,10 +43,14 @@ func readPreferences(path string) preferences {
 	if !saved.Character.Selectable() {
 		saved.Character = pet.Usagi
 	}
-	switch saved.Scale {
-	case 75, 100, 125, 150:
-	default:
+	if !validScale(saved.Scale) {
 		saved.Scale = 100
+	}
+	if _, ok := translations[saved.Language]; !ok {
+		saved.Language = defaultLanguage
+	}
+	if !saved.MenuStyle.valid() {
+		saved.MenuStyle = styleWarm
 	}
 	return saved
 }

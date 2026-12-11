@@ -36,10 +36,12 @@
     <tr><td>うさぎ、ハチワレ、ちいかわを切り替える</td><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>R</kbd></td></tr>
     <tr><td>あいさつする、おやつをあげる</td><td>ダブルクリックであいさつ、<kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>F</kbd> でおやつ</td></tr>
     <tr><td>ペットの位置を変える</td><td>マウスの左ボタンでドラッグ</td></tr>
-    <tr><td>サイズを変える、キーやマウスへの反応を一時停止する</td><td>ペットやタスクトレイのアイコンを右クリック、または <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>M</kbd></td></tr>
+    <tr><td>キャラクター、アクション、言語、表示倍率のメニューを開く</td><td>ペットやタスクトレイのアイコンを右クリック、または <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>M</kbd></td></tr>
     <tr><td>ペットを表示・非表示にする</td><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>P</kbd></td></tr>
   </tbody>
 </table>
+
+<p><strong>表示倍率 → 倍率を入力</strong>で、25%〜300% の整数を指定できます。メニューの外観は暖色、ダーク、Windows 標準から選べます。</p>
 
 <details>
   <summary><strong>ビルドと自動リリース</strong></summary>
@@ -53,5 +55,5 @@
   <summary><strong>キャラクターと素材のクレジット</strong></summary>
   <p>うさぎ、ハチワレ、ちいかわの原作者はナガノです。机に座ったイラストはキャラクターデザインを参考に ImageGen で作成し、キーボード、マウス、手のアニメーションはアプリが描画します。<a href="https://www.anime-chiikawa.jp/chara.html">アニメ公式キャラクター紹介</a></p>
   <p>リポジトリに含まれる旧版の青いクジラとうさぎのスプライトは、それぞれ YunYueSama と Lelecolele によるものです。旧版のうさぎの配布元では、個人学習・個人利用向けのファンメイド素材とされています。<a href="https://github.com/YunYueSama/codex-deepseek-pet/blob/main/codex-deepseek-pet/spritesheet.webp">青いクジラのスプライト</a> · <a href="https://github.com/Lelecolele/pet_chiikawa/tree/main/pets/usagi">旧版うさぎのスプライト</a></p>
-  <p>アプリの「角色素材署名」メニューからもクレジットを確認できます。<a href="internal/pet/assets/CREDITS.txt">素材のクレジット</a> · <a href="internal/pet/assets/blue-fish-LICENSE.txt">青いクジラ素材のライセンス</a></p>
+  <p>アプリのメニューからもクレジットを確認できます。<a href="internal/pet/assets/CREDITS.txt">素材のクレジット</a> · <a href="internal/pet/assets/blue-fish-LICENSE.txt">青いクジラ素材のライセンス</a></p>
 </details>

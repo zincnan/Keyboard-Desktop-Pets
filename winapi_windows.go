@@ -45,7 +45,6 @@ var (
 	setDPIAwareness     = user32.NewProc("SetProcessDpiAwarenessContext")
 	getDPIForWindow     = user32.NewProc("GetDpiForWindow")
 	createPopupMenu     = user32.NewProc("CreatePopupMenu")
-	appendMenu          = user32.NewProc("AppendMenuW")
 	trackPopupMenu      = user32.NewProc("TrackPopupMenu")
 	destroyMenu         = user32.NewProc("DestroyMenu")
 	setForegroundWindow = user32.NewProc("SetForegroundWindow")

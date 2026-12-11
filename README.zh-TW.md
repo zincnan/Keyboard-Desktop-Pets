@@ -36,10 +36,12 @@
     <tr><td>切換烏薩奇、小八或吉伊</td><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>R</kbd></td></tr>
     <tr><td>打招呼或餵點心</td><td>連按兩下桌寵打招呼，按 <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>F</kbd> 餵點心</td></tr>
     <tr><td>移動桌寵</td><td>按住滑鼠左鍵拖曳</td></tr>
-    <tr><td>調整大小或暫停鍵盤、滑鼠互動</td><td>在桌寵或系統匣圖示上按滑鼠右鍵，也可以按 <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>M</kbd></td></tr>
+    <tr><td>開啟角色、動作、語言和縮放選單</td><td>在桌寵或系統匣圖示上按滑鼠右鍵，也可以按 <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>M</kbd></td></tr>
     <tr><td>隱藏或叫回桌寵</td><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>P</kbd></td></tr>
   </tbody>
 </table>
+
+<p>在<strong>縮放 → 自訂縮放</strong>中可輸入 25% 到 300% 之間的整數百分比。選單可選暖色、深色或 Windows 系統樣式。</p>
 
 <details>
   <summary><strong>自行編譯與自動發佈</strong></summary>

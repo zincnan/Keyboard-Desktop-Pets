@@ -36,10 +36,12 @@
     <tr><td>Switch between Usagi, Hachiware, and Chiikawa</td><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>R</kbd></td></tr>
     <tr><td>Say hello or give a snack</td><td>Double-click the pet to say hello, or press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>F</kbd> for a snack</td></tr>
     <tr><td>Move the pet</td><td>Click and drag with the left mouse button</td></tr>
-    <tr><td>Resize or pause keyboard and mouse reactions</td><td>Right-click the pet or tray icon, or press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>M</kbd></td></tr>
+    <tr><td>Open the character, action, language, and scale menus</td><td>Right-click the pet or tray icon, or press <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>M</kbd></td></tr>
     <tr><td>Hide or bring back the pet</td><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>P</kbd></td></tr>
   </tbody>
 </table>
+
+<p>Choose <strong>Scale → Custom scale</strong> to enter any whole percentage from 25% to 300%. The menu also offers warm, dark, and Windows system styles.</p>
 
 <details>
   <summary><strong>Build from source and publish releases</strong></summary>
@@ -53,5 +55,5 @@
   <summary><strong>Characters and asset credits</strong></summary>
   <p>Nagano created Usagi, Hachiware, and Chiikawa. ImageGen made the seated sprites based on their character designs. The app draws the keyboard, mouse, and animated paws. <a href="https://www.anime-chiikawa.jp/chara.html">Official anime character guide</a></p>
   <p>The legacy Blue Whale and Usagi sprites in this repository are by YunYueSama and Lelecolele, respectively. The original Usagi sprite project describes its art as fan-made for personal learning and use. <a href="https://github.com/YunYueSama/codex-deepseek-pet/blob/main/codex-deepseek-pet/spritesheet.webp">Blue Whale sprites</a> · <a href="https://github.com/Lelecolele/pet_chiikawa/tree/main/pets/usagi">Legacy Usagi sprites</a></p>
-  <p>You can also find the credits under 「角色素材署名」 in the app menu. <a href="internal/pet/assets/CREDITS.txt">Asset credits</a> · <a href="internal/pet/assets/blue-fish-LICENSE.txt">Blue Whale asset license</a></p>
+  <p>You can also find the credits in the app menu. <a href="internal/pet/assets/CREDITS.txt">Asset credits</a> · <a href="internal/pet/assets/blue-fish-LICENSE.txt">Blue Whale asset license</a></p>
 </details>

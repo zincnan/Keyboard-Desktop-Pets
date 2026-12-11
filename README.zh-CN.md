@@ -36,10 +36,12 @@
     <tr><td>换乌萨奇、小八或吉伊</td><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>R</kbd></td></tr>
     <tr><td>打招呼或喂零食</td><td>双击桌宠打招呼，<kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>F</kbd> 喂零食</td></tr>
     <tr><td>挪到顺手的地方</td><td>按住鼠标左键拖动</td></tr>
-    <tr><td>调整大小或暂停键鼠互动</td><td>右键桌宠或托盘图标，也可以按 <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>M</kbd></td></tr>
+    <tr><td>打开角色、动作、语言和缩放菜单</td><td>右键桌宠或托盘图标，也可以按 <kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>M</kbd></td></tr>
     <tr><td>隐藏或叫回来</td><td><kbd>Ctrl</kbd> + <kbd>Alt</kbd> + <kbd>P</kbd></td></tr>
   </tbody>
 </table>
+
+<p>在<strong>缩放 → 自定义缩放</strong>中可输入 25% 到 300% 之间的整数百分比。菜单样式可选暖色、深色或 Windows 系统样式。</p>
 
 <details>
   <summary><strong>自己编译和自动发布</strong></summary>

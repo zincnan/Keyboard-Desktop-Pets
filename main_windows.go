@@ -40,6 +40,7 @@ type application struct {
 	visible, tray, entered       bool
 	pressed, dragged, double     bool
 	menuOpen                     bool
+	menuPainter                  *menuPainter
 	hotkeys                      map[uintptr]bool
 	characterIcons               map[pet.Character]uintptr
 	lastError                    error
@@ -63,7 +64,7 @@ func main() {
 		err = app.run()
 	}
 	if err != nil {
-		alert(0, err.Error())
+		showAlert(0, translations[defaultLanguage].title, err.Error())
 	}
 }
 
@@ -73,9 +74,13 @@ func lookupWindow() uintptr {
 	return window
 }
 
-func alert(window uintptr, description string) {
-	body, title := wide(description), wide("桌面宠物")
-	messageBox.Call(window, uintptr(unsafe.Pointer(body)), uintptr(unsafe.Pointer(title)), 0x30)
+func showAlert(window uintptr, title, description string) {
+	body, caption := wide(description), wide(title)
+	messageBox.Call(window, uintptr(unsafe.Pointer(body)), uintptr(unsafe.Pointer(caption)), 0x30)
+}
+
+func (a *application) alert(description string) {
+	showAlert(a.window, a.text().title, description)
 }
 
 func (a *application) run() error {
@@ -154,7 +159,7 @@ func (a *application) initialize() (err error) {
 			a.dpi = uint32(dpi)
 		}
 	}
-	if err = a.resize(); err != nil {
+	if err = a.resize(a.displayArea()); err != nil {
 		return err
 	}
 	if a.preferences.Position == nil {
@@ -212,9 +217,11 @@ func (a *application) onDestroy() {
 	postQuitMessage.Call(0)
 }
 
-func (a *application) resize() error {
+func (a *application) resize(area rect) error {
 	factor := int(a.dpi) * a.preferences.Scale
 	width, height := (pet.Width*factor+4800)/9600, (pet.Height*factor+4800)/9600
+	fit := min(1.0, float64(area.Right-area.Left)/float64(width), float64(area.Bottom-area.Top)/float64(height))
+	width, height = max(1, int(float64(width)*fit)), max(1, int(float64(height)*fit))
 	if a.surface != nil && a.surface.width == width && a.surface.height == height {
 		return nil
 	}
@@ -238,9 +245,18 @@ func defaultPosition(work rect, width, height int) point {
 	return point{work.Right - int32(width) - 12, work.Bottom - int32(height) - 7}
 }
 
-func (a *application) boundPosition() {
-	// Use the body center to pick a display and keep the visible character within its work area.
-	area := workArea(point{a.position.X + int32(a.surface.width/2), a.position.Y + int32(a.surface.height/2)})
+func (a *application) displayArea() rect {
+	center := a.position
+	if a.surface != nil {
+		center.X += int32(a.surface.width / 2)
+		center.Y += int32(a.surface.height / 2)
+	}
+	return workArea(center)
+}
+
+func (a *application) boundPosition() { a.boundTo(a.displayArea()) }
+
+func (a *application) boundTo(area rect) {
 	w, h := int32(a.surface.width), int32(a.surface.height)
 	a.position.X = min(max(a.position.X, area.Left), max(area.Left, area.Right-w))
 	a.position.Y = min(max(a.position.Y, area.Top), max(area.Top, area.Bottom-h))
@@ -260,7 +276,7 @@ func (a *application) paint(now time.Time) error {
 
 func (a *application) save() {
 	if err := writePreferences(a.settingsPath, a.preferences); err != nil {
-		alert(a.window, "无法保存桌宠设置\n"+err.Error())
+		a.alert(a.text().saveError + "\n" + err.Error())
 	}
 }
 
@@ -304,6 +320,15 @@ func windowProc(window uintptr, message uint32, wParam, lParam uintptr) uintptr 
 	}
 	now := time.Now()
 	switch message {
+	case wmMeasureItem:
+		// Win32 holds these menu structures live for the duration of the callback.
+		if a.menuPainter != nil && lParam != 0 && a.menuPainter.measure(*(**menuMeasureInfo)(unsafe.Pointer(&lParam))) {
+			return 1
+		}
+	case wmDrawItem:
+		if a.menuPainter != nil && lParam != 0 && a.menuPainter.draw(*(**menuDrawInfo)(unsafe.Pointer(&lParam))) {
+			return 1
+		}
 	case wmDestroy:
 		a.onDestroy()
 		return 0
@@ -369,8 +394,9 @@ func windowProc(window uintptr, message uint32, wParam, lParam uintptr) uintptr 
 		if wParam == 1 {
 			a.setVisible(true)
 		}
-		if err := a.resize(); err == nil && !a.dragged {
-			a.boundPosition()
+		area := a.displayArea()
+		if err := a.resize(area); err == nil && !a.dragged {
+			a.boundTo(area)
 		}
 		return 0
 	}
