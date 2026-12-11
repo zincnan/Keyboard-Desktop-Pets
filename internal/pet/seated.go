@@ -18,8 +18,7 @@ var seatedStyles = map[Character]seatedStyle{
 		rightShoulder: spot{636, 563}, leftShoulder: spot{1012, 565},
 		rest: spot{1026, 643}, wave: spot{1145, 455}, bite: spot{851, 501},
 		palette: usagiArmPalette,
-		eyes:    [2]spot{{760, 414}, {903, 414}}, eyeTint: [2]uint32{0xfde6d1, 0xfee5d1},
-		eyeCover: spot{33, 34},
+		eyes:    [2]spot{{760, 414}, {903, 414}},
 		cheeks: [3]armCurve{
 			{{570, 463}, {571, 529}, {620, 576}, {690, 600}},
 			{{690, 600}, {780.67, 627.33}, {876.67, 626.67}, {978, 598}},

@@ -1,0 +1,69 @@
+package main
+
+import (
+	"bytes"
+	_ "embed"
+	"encoding/base64"
+	"flag"
+	"fmt"
+	"html/template"
+	"image/png"
+	"os"
+	"path/filepath"
+
+	"desktop-pet/internal/pet"
+)
+
+//go:embed gallery.html
+var galleryHTML string
+
+type galleryCard struct {
+	pet.Expression
+	Preview template.URL
+}
+
+func main() {
+	out := flag.String("out", "tmp/previews/expression-library.html", "output HTML file")
+	flag.Parse()
+	if err := writeGallery(*out); err != nil {
+		fmt.Fprintln(os.Stderr, err)
+		os.Exit(1)
+	}
+	fmt.Println(*out)
+}
+
+func writeGallery(path string) error {
+	profiles, err := pet.UsagiExpressions()
+	if err != nil {
+		return err
+	}
+	renderer, err := pet.NewRenderer(900, 682)
+	if err != nil {
+		return err
+	}
+	cards := make([]galleryCard, 0, len(profiles))
+	for _, profile := range profiles {
+		frame, err := renderer.DrawUsagiExpression(profile.ID)
+		if err != nil {
+			return err
+		}
+		var image bytes.Buffer
+		if err := png.Encode(&image, frame); err != nil {
+			return err
+		}
+		url := "data:image/png;base64," + base64.StdEncoding.EncodeToString(image.Bytes())
+		cards = append(cards, galleryCard{Expression: profile, Preview: template.URL(url)})
+	}
+	page, err := template.New("gallery").Parse(galleryHTML)
+	if err != nil {
+		return err
+	}
+	var output bytes.Buffer
+	if err := page.Execute(&output, cards); err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, output.Bytes(), 0644)
+}

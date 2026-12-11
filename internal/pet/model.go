@@ -71,6 +71,7 @@ type Pose struct {
 	Time, MoodElapsed float64
 	Progress          float64
 	Input             InputFeedback
+	face              facePose
 }
 
 type Model struct {
@@ -82,6 +83,7 @@ type Model struct {
 	pose                                                      Pose
 	moodSince                                                 time.Time
 	input                                                     inputActivity
+	face                                                      faceAnimation
 	dragging, paused                                          bool
 }
 
@@ -91,10 +93,15 @@ const (
 )
 
 func New(character Character, now time.Time) *Model {
-	return &Model{
+	m := &Model{
 		Character: character, started: now, updated: now, lastInput: now,
 		moodSince: now, input: newInputActivity(character),
 	}
+	if character == Usagi {
+		pack, _ := loadUsagiExpressions()
+		m.face = faceAnimation{pack: pack, ambient: neutralExpression, expression: neutralExpression}
+	}
+	return m
 }
 
 func (m *Model) Select(character Character, now time.Time) {
@@ -116,8 +123,18 @@ func (m *Model) activity(now time.Time) bool {
 	m.lastInput = now
 	if waking {
 		m.React(Waking, now)
+		if m.Character == Usagi {
+			m.face.announce(surpriseSignal, now)
+		}
 	}
 	return waking
+}
+
+func (m *Model) DoubleClick(now time.Time) {
+	m.React(Greeting, now)
+	if m.Character == Usagi {
+		m.face.announce(surpriseSignal, now)
+	}
 }
 
 func (m *Model) ClearInput() {
@@ -260,6 +277,12 @@ func (m *Model) Frame(now time.Time) Pose {
 		Mood: mood, Progress: progress,
 		Time: now.Sub(m.started).Seconds(), MoodElapsed: now.Sub(m.moodSince).Seconds(),
 		Input: m.input.frame(now, step),
+	}
+	if m.Character == Usagi {
+		input := m.pose.Input
+		typing := input.LeftHand.Key != NoKey || input.RightHand.Key != NoKey || now.Sub(m.lastKey) < 660*time.Millisecond
+		pointerMoved := now.Sub(m.lastMove) < 1050*time.Millisecond
+		m.pose.face = m.face.frame(now, step, m.pose, typing, pointerMoved)
 	}
 	return m.pose
 }

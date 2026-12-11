@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>乌萨奇表情库</title>
+  <style>
+    :root {
+      color-scheme: light;
+      color: #38261f;
+      background: #fcf5eb;
+      font-family: system-ui, "Microsoft YaHei", sans-serif;
+    }
+    body { max-width: 1100px; margin: auto; padding: 32px 20px; }
+    h1 { margin: 0; font-size: 2rem; }
+    header p { color: #675046; }
+    section { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px; }
+    article { min-width: 0; background: #fffaf2; border: 1px solid #e6d4c4; border-radius: 12px; overflow: hidden; }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 3px solid #954c32; outline-offset: -4px; }
+    .preview { display: block; width: 100%; padding: 8px 8px 0; border: 0; background: #f2dfcb; }
+    img { display: block; width: 100%; height: auto; }
+    .copy { padding: 12px 16px; }
+    h2 { margin: 0 0 8px; font-size: 1.12rem; }
+    p { margin: 0 0 8px; line-height: 1.55; }
+    header { margin-bottom: 20px; }
+    code { font-size: .85rem; color: #794b3a; }
+    dialog { max-width: min(520px, 86vw); border: 1px solid #c8a791; border-radius: 12px; color: inherit; background: #fffaf2; }
+    dialog::backdrop { background: #291712b8; }
+    dialog header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 0; }
+    dialog button { background: #fffaf2; border: 1px solid #bb9a85; border-radius: 6px; padding: 5px 12px; color: inherit; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>乌萨奇表情库</h1>
+    <p>当前支持 {{len .}} 种表情。点击图片查看五官细节。</p>
+  </header>
+  <section aria-label="当前表情">
+    {{range .}}
+    <article>
+      <button type="button" class="preview" aria-label="放大{{.Name}}">
+        <img src="{{.Preview}}" alt="乌萨奇的{{.Name}}表情">
+      </button>
+      <div class="copy">
+        <h2>{{.Name}}</h2>
+        <p>{{.Description}}</p>
+        <p>{{.Usage}}</p>
+        <code>{{.ID}}</code>
+      </div>
+    </article>
+    {{end}}
+  </section>
+  <dialog aria-labelledby="zoom-title">
+    <header>
+      <h2 id="zoom-title"></h2>
+      <form method="dialog"><button type="submit">关闭</button></form>
+    </header>
+    <img alt="">
+  </dialog>
+  <script>
+    const dialog = document.querySelector('dialog');
+    for (const button of document.querySelectorAll('.preview')) {
+      button.addEventListener('click', () => {
+        const source = button.querySelector('img');
+        document.querySelector('#zoom-title').textContent = source.alt;
+        const image = dialog.querySelector('img');
+        image.src = source.src;
+        image.alt = source.alt;
+        dialog.showModal();
+      });
+    }
+  </script>
+</body>
+</html>

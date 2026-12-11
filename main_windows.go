@@ -270,6 +270,10 @@ func (a *application) paint(now time.Time) error {
 		a.model.MouseDelta(dx, dy, now)
 	}
 	a.lastInputCursor = pointer
+	a.model.LookAtCursor(
+		float64(pointer.X-a.position.X)/float64(a.surface.width),
+		float64(pointer.Y-a.position.Y)/float64(a.surface.height),
+	)
 	pose := a.model.Frame(now)
 	return a.surface.present(a.window, a.position, a.renderer.Draw(a.model.Character, pose))
 }
@@ -366,7 +370,7 @@ func windowProc(window uintptr, message uint32, wParam, lParam uintptr) uintptr 
 		return 0
 	case wmLeftDouble:
 		a.double = true
-		a.model.React(pet.Greeting, now)
+		a.model.DoubleClick(now)
 		return 0
 	case wmRightUp:
 		a.openMenu(cursorPosition())

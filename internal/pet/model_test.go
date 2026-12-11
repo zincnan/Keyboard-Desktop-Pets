@@ -302,7 +302,9 @@ func testStableTyping(t *testing.T, renderer *Renderer, character Character) {
 	model := New(character, start)
 	regions := []image.Rectangle{
 		image.Rect(670, 65, 991, 300),    // ears and top of head
-		image.Rect(688, 300, 960, 488),   // face
+		image.Rect(635, 446, 702, 486),   // left cheek and face silhouette
+		image.Rect(956, 447, 1016, 484),  // right cheek
+		image.Rect(793, 304, 868, 374),   // forehead between the moving facial features
 		image.Rect(525, 535, 565, 560),   // exposed chair on the mouse side
 		image.Rect(1085, 492, 1100, 520), // exposed chair on the keyboard side
 	}

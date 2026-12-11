@@ -1,0 +1,75 @@
+{
+  "version": 1,
+  "character": "usagi",
+  "expressions": [
+    {
+      "id": "neutral",
+      "name": "常态",
+      "description": "放松的眉眼和乌萨奇原来的小 W 嘴。",
+      "usage": "默认表情，也会在空闲表情结束后恢复。",
+      "face": { "focus": 0, "smile": 0, "doubt": 0, "mouth_open": 0 }
+    },
+    {
+      "id": "focused",
+      "name": "专注",
+      "description": "眼睛稍微收窄，嘴线缩短。",
+      "usage": "持续打字时出现。",
+      "face": { "focus": 1, "smile": 0, "doubt": 0, "mouth_open": 0 }
+    },
+    {
+      "id": "happy",
+      "name": "开心 · 闭嘴笑",
+      "description": "嘴角上扬，保留小 W 的轮廓。",
+      "usage": "空闲时偶尔出现，也可以与打字、招手同时发生。",
+      "idle_weight": 3,
+      "while_typing": true,
+      "face": { "focus": 0, "smile": 1, "doubt": 0, "mouth_open": 0 }
+    },
+    {
+      "id": "curious",
+      "name": "疑惑",
+      "description": "一边眉毛微抬，嘴巴稍微收小。",
+      "usage": "凑近桌宠或空闲时偶尔出现，可以搭配短暂的问号。",
+      "idle_weight": 1,
+      "face": { "focus": 0, "smile": 0, "doubt": 1, "mouth_open": 0.24 }
+    },
+    {
+      "id": "content",
+      "name": "满足",
+      "description": "两眼闭成弯弯的笑眼，嘴角轻轻上扬。",
+      "usage": "空闲时偶尔出现，吃零食时也会露出这个表情。",
+      "idle_weight": 2,
+      "face": { "smile": 0.94, "eye_closure": 1 }
+    },
+    {
+      "id": "smug",
+      "name": "得意",
+      "description": "俏皮地眨一只眼，另一只眼还睁着。",
+      "usage": "空闲时偶尔出现。",
+      "idle_weight": 1,
+      "face": { "smile": 0.75, "wink": 1 }
+    },
+    {
+      "id": "sleepy",
+      "name": "困倦",
+      "description": "眼皮垂下来，嘴巴放松。",
+      "usage": "长时间没有输入、快睡着时出现，也能搭配哈欠。",
+      "face": { "focus": 0.25, "eye_closure": 0.58 }
+    },
+    {
+      "id": "surprised",
+      "name": "惊讶",
+      "description": "眉毛抬高，双眼睁圆，嘴巴变成小小的圆口。",
+      "usage": "被双击或刚睡醒时短暂出现，可以搭配感叹号。",
+      "face": { "surprise": 1, "mouth_open": 0.48 }
+    },
+    {
+      "id": "downcast",
+      "name": "委屈",
+      "description": "眉心抬起，眼睛水汪汪，嘴角往下。",
+      "usage": "空闲时偶尔出现。",
+      "idle_weight": 1,
+      "face": { "frown": 1 }
+    }
+  ]
+}

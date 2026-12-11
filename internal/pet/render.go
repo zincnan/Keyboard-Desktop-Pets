@@ -71,6 +71,9 @@ var loadWorkstation = sync.OnceValues(func() (workstation, error) {
 	upper := slice(0, tableTop)
 	// The original backdrop and face are retained outside the edited torso patch.
 	draw.Draw(upper, torsoArea, torso, torso.Bounds().Min, draw.Src)
+	if err := clearUsagiFeatures(upper); err != nil {
+		return workstation{}, err
+	}
 	layers := map[Character]*image.RGBA{Usagi: upper}
 	for _, asset := range []struct {
 		character Character
@@ -103,6 +106,9 @@ type Renderer struct {
 }
 
 func NewRenderer(width, height int) (*Renderer, error) {
+	if _, err := loadUsagiExpressions(); err != nil {
+		return nil, err
+	}
 	whale, err := loadWhaleArtwork()
 	if err != nil {
 		return nil, err
@@ -170,7 +176,11 @@ func (r *Renderer) Draw(character Character, pose Pose) *image.RGBA {
 		style := seatedStyles[character]
 		cheeks := layers.cheeks.Bounds()
 		draw.DrawMask(canvas, cheeks, layers.upper, cheeks.Min, layers.cheeks, cheeks.Min, draw.Over)
-		drawSeatedFace(d, style, pose)
+		if character == Usagi {
+			drawUsagiFace(d, style, pose)
+		} else {
+			drawSeatedFace(d, style, pose)
+		}
 		if seatedHasSnack(pose) {
 			drawSeatedSnack(d, character, style, pose)
 			// Keep the shoulder behind the cheek, with the arm in front as it eats.
@@ -181,7 +191,11 @@ func (r *Renderer) Draw(character Character, pose Pose) *image.RGBA {
 			draw.DrawMask(canvas, shoulder, layers.upper, shoulder.Min, layers.cheeks, shoulder.Min, draw.Over)
 		}
 	}
-	drawSceneEffects(d, character, pose)
+	if pose.face.signal != noFaceSignal {
+		drawUsagiSignal(d, pose.face)
+	} else {
+		drawSceneEffects(d, character, pose)
+	}
 	d.Pop()
 	return canvas
 }
@@ -217,6 +231,11 @@ func (r *Renderer) DrawIcon(character Character) *image.RGBA {
 		crop := style.icon
 		d.Scale(float64(d.Width())/float64(crop.Dx()), float64(d.Height())/float64(crop.Dy()))
 		d.DrawImage(r.base.upper[character], -crop.Min.X, -crop.Min.Y)
+		if character == Usagi {
+			d.Translate(-float64(crop.Min.X), -float64(crop.Min.Y))
+			pack, _ := loadUsagiExpressions()
+			drawUsagiFace(d, style, Pose{face: facePose{features: pack.byID[neutralExpression].Face}})
+		}
 	} else {
 		f := r.whale.frame(Idle, 0)
 		b := f.Bounds().Min
