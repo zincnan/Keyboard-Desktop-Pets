@@ -26,6 +26,10 @@ const (
 var activeApp *application
 
 type application struct {
+	configuringService           bool
+	crew                         *pet.Crew
+	job                          *officeJob
+	holding                      bool
 	window, icon, taskbarCreated uintptr
 	model                        *pet.Model
 	renderer                     *pet.Renderer
@@ -41,6 +45,8 @@ type application struct {
 	pressed, dragged, double     bool
 	menuOpen                     bool
 	menuPainter                  *menuPainter
+	previewSlot                  pet.AccessorySlot
+	previewID                    string
 	hotkeys                      map[uintptr]bool
 	characterIcons               map[pet.Character]uintptr
 	lastError                    error
@@ -71,6 +77,11 @@ func main() {
 func lookupWindow() uintptr {
 	className := wide(windowClassID)
 	window, _, _ := user32.NewProc("FindWindowW").Call(uintptr(unsafe.Pointer(className)), 0)
+	if window != 0 {
+		if owner, _, _ := user32.NewProc("GetAncestor").Call(window, 3); owner != 0 {
+			return owner
+		}
+	}
 	return window
 }
 
@@ -179,6 +190,7 @@ func (a *application) initialize() (err error) {
 	if timer, _, callErr := setTimer.Call(a.window, timerAnimation, 16, 0); timer == 0 {
 		return fmt.Errorf("SetTimer: %w", callErr)
 	}
+	shell32.NewProc("DragAcceptFiles").Call(a.window, 1)
 	a.visible = true
 	showWindow.Call(a.window, showNoActivate)
 	return nil
@@ -201,6 +213,10 @@ func (a *application) close() {
 }
 
 func (a *application) onDestroy() {
+	if a.job != nil {
+		a.job.close()
+		a.job = nil
+	}
 	killTimer.Call(a.window, timerAnimation)
 	if a.tray {
 		data := a.trayData()
@@ -276,6 +292,11 @@ func (a *application) paint(now time.Time) error {
 		float64(pointer.Y-a.position.Y)/float64(a.surface.height),
 	)
 	pose := a.model.Frame(now)
+	if a.previewSlot != "" {
+		a.previewOutfit(&pose, now)
+	} else {
+		a.officePose(&pose)
+	}
 	return a.surface.present(a.window, a.position, a.renderer.Draw(a.model.Character, pose))
 }
 
@@ -299,6 +320,7 @@ func (a *application) setVisible(show bool) {
 }
 
 func (a *application) tick(now time.Time) {
+	a.updateJob(now)
 	if !a.visible || a.surface == nil {
 		return
 	}
@@ -314,6 +336,9 @@ func (a *application) tick(now time.Time) {
 
 func windowProc(window uintptr, message uint32, wParam, lParam uintptr) uintptr {
 	a := activeApp
+	if a != nil && a.bubbleEvent(window, message) {
+		return 0
+	}
 	if a == nil || a.window != window {
 		result, _, _ := defWindowProc.Call(window, uintptr(message), wParam, lParam)
 		return result
@@ -325,6 +350,21 @@ func windowProc(window uintptr, message uint32, wParam, lParam uintptr) uintptr 
 	}
 	now := time.Now()
 	switch message {
+	case wmDropFiles:
+		a.drop(wParam)
+		return 0
+	case 0x011f: // WM_MENUSELECT, including navigation with the arrow keys
+		if a.menuOpen {
+			id := wParam & 0xffff
+			if lParam == 0 || (wParam>>16)&0x813 != 0 {
+				id = 0
+			} // popup, separator or disabled
+			a.highlightAccessory(id, now)
+		}
+	case 0x0125: // WM_UNINITMENUPOPUP
+		if a.menuOpen {
+			a.highlightAccessory(0, now)
+		}
 	case wmMeasureItem:
 		// Win32 holds these menu structures live for the duration of the callback.
 		if a.menuPainter != nil && lParam != 0 && a.menuPainter.measure(*(**menuMeasureInfo)(unsafe.Pointer(&lParam))) {
@@ -353,7 +393,7 @@ func windowProc(window uintptr, message uint32, wParam, lParam uintptr) uintptr 
 		}
 		return 0
 	case wmInput:
-		if a.rawInput && a.visible {
+		if a.rawInput && a.visible && !a.configuringService {
 			a.handleInput(lParam, now)
 		}
 		// Foreground raw input still needs DefWindowProc for cleanup.

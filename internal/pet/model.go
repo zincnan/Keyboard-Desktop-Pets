@@ -69,6 +69,7 @@ const (
 )
 
 type Pose struct {
+	job               Assignment
 	Mood              Mood
 	Time, MoodElapsed float64
 	Progress          float64

@@ -81,16 +81,7 @@ func (a *outfitAnimation) frame(now time.Time, mood Mood) (outfit Outfit, listen
 		}
 	}
 
-	outfit = a.selection
-	if outfit.Headwear == AutoAccessory {
-		outfit.Headwear = a.automatic.Headwear
-		if listening {
-			outfit.Headwear = a.pack.MusicHeadwear
-		}
-	}
-	if outfit.Eyewear == AutoAccessory {
-		outfit.Eyewear = a.automatic.Eyewear
-	}
+	outfit = a.resolve(a.selection, listening)
 	if listening {
 		musicTime = now.Sub(a.musicStart).Seconds()
 	}
@@ -104,4 +95,22 @@ func nextAccessory(options []string, current string) string {
 		}
 	}
 	return NoAccessory
+}
+
+// ResolveOutfit previews automatic choices without advancing the animation or changing the saved slots.
+func (m *Model) ResolveOutfit(selection Outfit, now time.Time) Outfit {
+	return m.outfit.resolve(selection, m.Listening(now))
+}
+
+func (a *outfitAnimation) resolve(outfit Outfit, listening bool) Outfit {
+	if outfit.Headwear == AutoAccessory {
+		outfit.Headwear = a.automatic.Headwear
+		if listening {
+			outfit.Headwear = a.pack.MusicHeadwear
+		}
+	}
+	if outfit.Eyewear == AutoAccessory {
+		outfit.Eyewear = a.automatic.Eyewear
+	}
+	return outfit
 }

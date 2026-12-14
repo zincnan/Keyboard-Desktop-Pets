@@ -205,6 +205,9 @@ func (r *Renderer) Draw(character Character, pose Pose) *image.RGBA {
 	}
 	drawAccessoryLayer(canvas, headwear.front)
 	drawAccessoryLayer(canvas, eyewear.front)
+	if pose.job != "" {
+		drawWork(d, pose.job, character)
+	}
 	if pose.face.signal != noFaceSignal {
 		drawFaceSignal(d, style.signal, pose.face)
 	} else {

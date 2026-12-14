@@ -283,12 +283,8 @@ func (a *application) command(id uintptr, now time.Time) {
 		a.save()
 		return
 	}
-	if id >= menuAccessoryFirst && a.model.Character.Selectable() {
-		accessories, _ := pet.Accessories(a.model.Character)
-		if index := id - menuAccessoryFirst; index < uintptr(len(accessories)) {
-			item := accessories[index]
-			a.selectAccessory(item.Slot, item.ID)
-		}
+	if slot, accessory := a.menuAccessory(id); slot != "" {
+		a.selectAccessory(slot, accessory)
 		return
 	}
 	switch id {
@@ -303,14 +299,6 @@ func (a *application) command(id uintptr, now time.Time) {
 	case menuMusic:
 		a.setVisible(true)
 		a.model.ToggleMusic(now)
-	case menuHeadwearAuto:
-		a.selectAccessory(pet.Headwear, pet.AutoAccessory)
-	case menuHeadwearNone:
-		a.selectAccessory(pet.Headwear, pet.NoAccessory)
-	case menuEyewearAuto:
-		a.selectAccessory(pet.Eyewear, pet.AutoAccessory)
-	case menuEyewearNone:
-		a.selectAccessory(pet.Eyewear, pet.NoAccessory)
 	case menuPause:
 		a.preferences.Paused = !a.preferences.Paused
 		a.registerInput(!a.preferences.Paused)

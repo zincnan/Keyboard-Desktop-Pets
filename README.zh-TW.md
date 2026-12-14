@@ -43,9 +43,13 @@
 
 <p>在<strong>縮放 → 自訂縮放</strong>中可輸入 25% 到 300% 之間的整數百分比。選單可選暖色、深色或 Windows 系統樣式。</p>
 
+<h2>辦公助手</h2>
+
+<p>拖曳檔案或按右鍵，可使用 AI 校對文件、合併與分割 PDF、在本機將 PDF 轉成 Word、Excel 或 PNG、壓縮與解壓縮 ZIP，或將檔案與資料夾一起移至資源回收筒。列印為 PDF 需要 Microsoft Office，校對和摘要需要 AI 服務。功能對話方塊目前使用簡體中文。</p>
+
 <details>
   <summary><strong>自行編譯與自動發佈</strong></summary>
-  <p>在裝有 Go 1.23.4 或更新版本的 Linux 或 WSL 上執行以下指令。EXE 和素材署名會輸出到 <code>dist/</code>。</p>
+  <p>在裝有 Go 1.26.11 或更新版本的 Linux 或 WSL 上執行以下指令。EXE 和素材署名會輸出到 <code>dist/</code>。</p>
   <pre>go test ./...
 ./build.sh</pre>
   <p>推送到 <code>main</code> 後，GitHub Actions 會執行測試、編譯兩種架構，並把 EXE 和素材署名發佈到 Releases。上方的下載連結會指向最新成功發佈的版本。</p>

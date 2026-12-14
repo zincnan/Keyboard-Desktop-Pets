@@ -43,9 +43,13 @@
 
 <p>Choose <strong>Scale → Custom scale</strong> to enter any whole percentage from 25% to 300%. The menu also offers warm, dark, and Windows system styles.</p>
 
+<h2>Office assistant</h2>
+
+<p>Right-click your pet or drop files onto it to proofread documents with AI, merge or split PDFs, create or extract ZIP files, and send files and folders to the Recycle Bin together. Convert PDF pages to Word, Excel, or PNG locally. Printing Office documents to PDF requires Microsoft Office. Proofreading and summaries require an OpenAI or Anthropic compatible service. New files appear in <code>乌萨奇事务所</code> next to the original. Office dialogs are currently in Simplified Chinese.</p>
+
 <details>
   <summary><strong>Build from source and publish releases</strong></summary>
-  <p>Run these commands on Linux or WSL with Go 1.23.4 or later. The executables and asset credits will be in <code>dist/</code>.</p>
+  <p>Run these commands on Linux or WSL with Go 1.26.11 or later. The executables and asset credits will be in <code>dist/</code>.</p>
   <pre>go test ./...
 ./build.sh</pre>
   <p>Pushes to <code>main</code> trigger GitHub Actions to test and build both architectures, then publish the EXEs and asset credits to Releases. The download links above point to the latest successful release.</p>

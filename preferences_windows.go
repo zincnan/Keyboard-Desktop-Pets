@@ -9,6 +9,7 @@ import (
 )
 
 type preferences struct {
+	Office    officeSettings               `json:"office,omitempty"`
 	Character pet.Character                `json:"character"`
 	Position  *point                       `json:"position,omitempty"`
 	Scale     int                          `json:"scale"`

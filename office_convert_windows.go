@@ -1,0 +1,106 @@
+package main
+
+import (
+	"context"
+	"fmt"
+	"path/filepath"
+	"strings"
+
+	"desktop-pet/internal/office"
+)
+
+func (a *application) convertDialog(task *office.Task) bool {
+	path := task.Files[0]
+	isPNG := task.Action == office.PDFPNG
+	bottom := uint16(145)
+	if isPNG {
+		bottom += 27
+	}
+	f := newForm(officeLabels[a.preferences.Language].actions[task.Action], panelWidth, bottom+31)
+	f.line(30, gutter, 6, innerWidth, compactName(filepath.Base(path), 48))
+	hint := map[office.Action]string{
+		office.PDFWord:  "文字可编辑，扫描页保留为图片。复杂版式可能需要调整。",
+		office.PDFExcel: "每页一个工作表，按文字位置分列。扫描件请先识别文字。",
+		office.PDFPNG:   "每页一张 PNG 图片。多页会存入同一个文件夹，按原页码命名。",
+	}[task.Action]
+	f.line(0xffff, gutter, 25, innerWidth, hint)
+	f.field(14, 49, "转换页码", "", 0)
+	f.line(32, fieldX, 69, fieldWidth, "")
+	modes := map[uintptr]string{11: "96 DPI · 小图", 12: "150 DPI · 标准", 13: "300 DPI · 高清"}
+	if isPNG {
+		f.line(0xffff, gutter, 91, 52, "清晰度")
+		for i := uintptr(11); i <= 13; i++ {
+			f.button(uint16(i), fieldX+uint16(i-11)*101, 91, 95, modes[i])
+		}
+	}
+	f.field(16, bottom-54, "输出名称", strings.TrimSuffix(filepath.Base(path), filepath.Ext(path)), 0)
+	f.line(0xffff, gutter, bottom-31, 52, "保存位置")
+	f.line(0xffff, fieldX, bottom-31, fieldWidth, compactName(office.OutputDir(path), 42))
+	f.line(33, gutter, bottom, 198, "")
+	f.footer(bottom, "开始转换", a.text().cancel)
+	count := 0
+	validate := func() bool {
+		task.OutputName = strings.TrimSpace(f.get(16))
+		pages := strings.TrimSpace(f.get(14))
+		task.Ranges = []string{pages}
+		var err error
+		var status string
+		if count > 0 {
+			var nums []int
+			nums, err = office.ConversionPages(pages, count)
+			if err == nil {
+				status = fmt.Sprintf("已选 %d 页", len(nums))
+			}
+		}
+		if err == nil {
+			_, err = task.ConversionName()
+		}
+		if err != nil {
+			f.set(32, err.Error())
+		} else {
+			f.set(32, "留空转换全部页面。输入 1,3-5 可转换第 1、3、4、5 页。")
+		}
+		f.set(33, status)
+		f.enable(1, err == nil)
+		return err == nil
+	}
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	ready := make(chan int, 1)
+	f.init = func() {
+		f.cue(14, "全部页面")
+		if isPNG {
+			task.DPI = 150
+			f.selectMode(12, modes)
+		}
+		validate()
+		// Page count is advisory. A PDF rejected by pdfcpu can still be
+		// understood by PDFium, which validates the selection before output.
+		go func() { n, _ := office.PageCount(ctx, path); ready <- n }()
+	}
+	f.tick = func() {
+		select {
+		case count = <-ready:
+			if count > 0 {
+				f.set(30, fmt.Sprintf("共 %d 页    ·    %s", count, compactName(filepath.Base(path), 48)))
+				validate()
+			}
+		default:
+		}
+	}
+	f.command = func(id, event uintptr) bool {
+		switch id {
+		case 11, 12, 13:
+			task.DPI = [...]int{96, 150, 300}[id-11]
+			f.selectMode(id, modes)
+		case 14, 16:
+			if event == 0x300 {
+				validate()
+			}
+		case 1:
+			return !validate()
+		}
+		return true
+	}
+	return f.show(a)
+}

@@ -116,13 +116,13 @@ func (p *menuPainter) measure(info *menuMeasureInfo) bool {
 	item := p.items[info.Data-1]
 	previous, _, _ := selectObject.Call(p.dc, p.font)
 	label := p.textSize(item.label)
-	width := label.X + p.px(42)
+	width := label.X + p.px(39)
 	if item.shortcut != "" {
-		width += p.textSize(item.shortcut).X + p.px(24)
+		width += p.textSize(item.shortcut).X + p.px(18)
 	}
 	selectObject.Call(p.dc, previous)
-	info.Width = uint32(max(width, p.px(156)))
-	info.Height = uint32(max(label.Y+p.px(12), p.px(30)))
+	info.Width = uint32(max(width, p.px(104)))
+	info.Height = uint32(max(label.Y+p.px(10), p.px(29)))
 	return true
 }
 
@@ -139,11 +139,15 @@ func (p *menuPainter) draw(info *menuDrawInfo) bool {
 		return false
 	}
 	item := p.items[info.Data-1]
-	brush := p.background
-	if info.State&1 != 0 { // ODS_SELECTED
-		brush = p.hover
+	fillRect.Call(info.DC, uintptr(unsafe.Pointer(&info.Bounds)), p.background)
+	if info.State&1 != 0 && !item.disabled {
+		b := info.Bounds
+		b.Left += p.px(3)
+		b.Right -= p.px(3)
+		b.Top += p.px(1)
+		b.Bottom -= p.px(1)
+		roundBox(info.DC, b, p.hover, p.px(9))
 	}
-	fillRect.Call(info.DC, uintptr(unsafe.Pointer(&info.Bounds)), brush)
 	if item.children != nil && p.arrowWell != 0 {
 		// Windows paints the submenu arrow in its own color after this callback.
 		// A lighter background keeps that arrow visible in the dark menu.
@@ -166,7 +170,7 @@ func (p *menuPainter) draw(info *menuDrawInfo) bool {
 	}
 
 	label := info.Bounds
-	label.Left += p.px(28)
+	label.Left += p.px(25)
 	label.Right -= p.px(10)
 	p.textIn(info.DC, item.label, label, ink, 0)
 	if item.checked {

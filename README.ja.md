@@ -43,9 +43,13 @@
 
 <p><strong>表示倍率 → 倍率を入力</strong>で、25%〜300% の整数を指定できます。メニューの外観は暖色、ダーク、Windows 標準から選べます。</p>
 
+<h2>事務アシスタント</h2>
+
+<p>右クリックやドラッグ＆ドロップでAI 校正、PDF の結合・分割、PDF から Word・Excel・PNG へのローカル変換、ZIP の圧縮・展開、ファイルとフォルダーのごみ箱への移動ができます。PDF への印刷には Microsoft Office、校正と要約には AI サービスが必要です。操作ダイアログは現在、簡体字中国語です。</p>
+
 <details>
   <summary><strong>ビルドと自動リリース</strong></summary>
-  <p>Go 1.23.4 以降が入った Linux または WSL で以下のコマンドを実行してください。EXE と素材のクレジットは <code>dist/</code> に出力されます。</p>
+  <p>Go 1.26.11 以降が入った Linux または WSL で以下のコマンドを実行してください。EXE と素材のクレジットは <code>dist/</code> に出力されます。</p>
   <pre>go test ./...
 ./build.sh</pre>
   <p><code>main</code> へプッシュすると、GitHub Actions がテストを実行して両アーキテクチャ向けにビルドし、EXE と素材のクレジットを Releases に公開します。上のダウンロードリンクから、公開済みの最新版を取得できます。</p>

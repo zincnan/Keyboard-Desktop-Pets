@@ -90,7 +90,12 @@ func (a *application) menuEntries() []menuEntry {
 	for i, name := range [...]string{t.warm, t.dark, t.system} {
 		styleItems[i] = menuEntry{id: menuStyleFirst + uintptr(i), label: name, checked: a.preferences.MenuStyle == menuStyles[i]}
 	}
-	items := []menuEntry{{label: t.characters, children: characters}, {label: t.actions, children: actions}}
+	items := []menuEntry{
+		{label: officeLabels[a.preferences.Language].title, children: a.officeItems(nil)},
+		{},
+		{label: t.characters, children: characters},
+		{label: t.actions, children: actions},
+	}
 	if a.model.Character.Selectable() {
 		items = append(items, menuEntry{label: t.outfit, children: a.outfitMenu(t)})
 	}
@@ -140,13 +145,16 @@ func (a *application) outfitMenu(t menuText) []menuEntry {
 func percent(scale int) string { return fmt.Sprintf("%d%%", scale) }
 
 func (a *application) openMenu(at point) {
+	a.showMenu(at, a.menuEntries(), nil)
+}
+
+func (a *application) showMenu(at point, items []menuEntry, paths []string) {
 	if a.menuOpen {
 		return
 	}
 	a.menuOpen = true
 	defer func() { a.menuOpen = false }()
 
-	items := a.menuEntries()
 	painter := newMenuPainter(a.preferences.MenuStyle, a.dpi)
 	menu := popupMenu(items, painter)
 	if painter != nil {
@@ -164,15 +172,21 @@ func (a *application) openMenu(at point) {
 	previous, _, _ := getForegroundWindow.Call()
 	setForegroundWindow.Call(a.window)
 	a.menuPainter = painter
-	const returnCommand = 0x0100 | 0x0080 | 0x0002
+	const returnCommand = 0x0100 | 0x0002
 	id, _, _ := trackPopupMenu.Call(menu, returnCommand, uintptr(at.X), uintptr(at.Y), 0, a.window, 0)
 	a.menuPainter = nil
+	a.highlightAccessory(0, time.Now())
 	// Let Explorer dismiss consecutive tray menus and return focus to the prior app.
 	postMessage.Call(a.window, 0, 0, 0)
 	if current, _, _ := getForegroundWindow.Call(); current == a.window && previous != 0 && previous != a.window {
 		setForegroundWindow.Call(previous)
 	}
-	a.command(id, time.Now())
+	a.holding = false
+	if id >= officeFirst {
+		a.officeCommand(id, paths)
+	} else {
+		a.command(id, time.Now())
+	}
 }
 
 var insertMenuItem = user32.NewProc("InsertMenuItemW")
@@ -247,4 +261,51 @@ func insertPopupItem(menu uintptr, index int, item menuEntry, painter *menuPaint
 		destroyMenu.Call(info.Submenu)
 	}
 	return ok != 0
+}
+
+func (a *application) menuAccessory(id uintptr) (pet.AccessorySlot, string) {
+	switch id {
+	case menuHeadwearAuto:
+		return pet.Headwear, pet.AutoAccessory
+	case menuHeadwearNone:
+		return pet.Headwear, pet.NoAccessory
+	case menuEyewearAuto:
+		return pet.Eyewear, pet.AutoAccessory
+	case menuEyewearNone:
+		return pet.Eyewear, pet.NoAccessory
+	}
+	if id >= menuAccessoryFirst && id < officeFirst {
+		items, _ := pet.Accessories(a.model.Character)
+		if index := id - menuAccessoryFirst; index < uintptr(len(items)) {
+			return items[index].Slot, items[index].ID
+		}
+	}
+	return "", ""
+}
+
+func (a *application) previewOutfit(p *pet.Pose, now time.Time) {
+	switch a.previewSlot {
+	case pet.Headwear:
+		p.Outfit.Headwear = a.previewID
+	case pet.Eyewear:
+		p.Outfit.Eyewear = a.previewID
+	default:
+		return
+	}
+	p.Outfit = a.model.ResolveOutfit(p.Outfit, now)
+}
+
+// TrackPopupMenu runs a modal loop which may suspend our animation timer.
+// Repaint immediately on a highlight change, without committing a selection.
+func (a *application) highlightAccessory(id uintptr, now time.Time) {
+	slot, item := a.menuAccessory(id)
+	if slot == a.previewSlot && item == a.previewID {
+		return
+	}
+	a.previewSlot, a.previewID = slot, item
+	if a.visible && a.surface != nil {
+		if err := a.paint(now); err != nil {
+			a.lastError = err
+		}
+	}
 }

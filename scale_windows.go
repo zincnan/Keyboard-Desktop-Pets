@@ -5,9 +5,6 @@ import (
 	"strconv"
 	"strings"
 	"unicode/utf16"
-	"unsafe"
-
-	"golang.org/x/sys/windows"
 )
 
 var (
@@ -17,7 +14,6 @@ var (
 	sendDlgItem       = user32.NewProc("SendDlgItemMessageW")
 	getDlgItem        = user32.NewProc("GetDlgItem")
 	setFocus          = user32.NewProc("SetFocus")
-	scaleCallback     = windows.NewCallback(scaleDialogProc)
 )
 
 const scaleEditID = 101
@@ -56,73 +52,30 @@ func (a *application) setScale(scale int) {
 }
 
 func (a *application) askScale() {
-	var module windows.Handle
-	if err := windows.GetModuleHandleEx(2, nil, &module); err != nil {
-		a.alert(a.text().resizeError + "\n" + err.Error())
-		return
-	}
-	template := scaleDialogTemplate(a.text(), a.preferences.Scale)
-	result, _, err := dialogBoxIndirect.Call(uintptr(module), uintptr(unsafe.Pointer(&template[0])), a.window, scaleCallback, 0)
-	if result == ^uintptr(0) {
-		a.alert(a.text().resizeError + "\n" + err.Error())
-		return
-	}
-	if result != 0 {
-		a.setScale(int(result))
-	}
-}
-
-func scaleDialogProc(window uintptr, message uint32, wParam, _ uintptr) uintptr {
-	switch message {
-	case 0x0110: // WM_INITDIALOG
-		selectScaleText(window)
-		return 0 // Focus was set explicitly.
-	case wmCommand:
-		switch wParam & 0xffff {
-		case 1: // IDOK
-			var buffer [32]uint16
-			length, _, _ := getDlgItemText.Call(window, scaleEditID, uintptr(unsafe.Pointer(&buffer[0])), uintptr(len(buffer)))
-			scale, ok := parseScale(windows.UTF16ToString(buffer[:]))
-			if ok && length < uintptr(len(buffer)-1) {
-				endDialog.Call(window, uintptr(scale))
-			} else if activeApp != nil {
-				t := activeApp.text()
-				showAlert(window, t.customScale, t.invalidScale)
-				selectScaleText(window)
-			}
-			return 1
-		case 2: // IDCANCEL, including Escape.
-			endDialog.Call(window, 0)
-			return 1
+	t := a.text()
+	f := newForm(t.customScale, 234, 88)
+	f.note(30, 12, 9, 210, 18, fmt.Sprintf(t.scalePrompt, minScale, maxScale))
+	f.edit(scaleEditID, gutter, 29, 210, rowH, percent(a.preferences.Scale), 0x80)
+	f.footer(57, t.apply, t.cancel)
+	scale := a.preferences.Scale
+	f.command = func(id, event uintptr) bool {
+		if id != 1 {
+			return false
 		}
-	case wmClose:
-		endDialog.Call(window, 0)
-		return 1
+		n, ok := parseScale(f.get(scaleEditID))
+		if !ok {
+			f.set(30, t.invalidScale)
+			edit, _, _ := getDlgItem.Call(f.hwnd, scaleEditID)
+			setFocus.Call(edit)
+			f.send(scaleEditID, 0xb1, 0, ^uintptr(0))
+			return true
+		}
+		scale = n
+		return false
 	}
-	return 0
-}
-
-func selectScaleText(dialog uintptr) {
-	edit, _, _ := getDlgItem.Call(dialog, scaleEditID)
-	setFocus.Call(edit)
-	sendDlgItem.Call(dialog, scaleEditID, 0x00b1, 0, ^uintptr(0)) // EM_SETSEL
-}
-
-func scaleDialogTemplate(t menuText, scale int) []uint16 {
-	const (
-		childVisible = 0x50000000 // WS_CHILD | WS_VISIBLE
-		tabStop      = 0x00010000
-	)
-	// Standard DLGTEMPLATE with a font and four DWORD-aligned DLGITEMTEMPLATE records.
-	template := []uint16{0, 0, 0, 0, 4, 0, 0, 198, 72, 0, 0}
-	putDialogDword(template, 0, wsPopup|0x00c808c0) // Caption, system menu, modal frame, center, set font.
-	putDialogDword(template, 2, exTopmost)
-	template = dialogString(template, t.customScale)
-	template = dialogString(append(template, 9), "Segoe UI")
-	template = dialogControl(template, childVisible, 0, 12, 10, 174, 16, 0xffff, 0x0082, fmt.Sprintf(t.scalePrompt, minScale, maxScale))
-	template = dialogControl(template, childVisible|tabStop|0x0080, 0x0200, 12, 28, 86, 14, scaleEditID, 0x0081, percent(scale))
-	template = dialogControl(template, childVisible|tabStop|1, 0, 80, 50, 50, 14, 1, 0x0080, t.apply)
-	return dialogControl(template, childVisible|tabStop, 0, 136, 50, 50, 14, 2, 0x0080, t.cancel)
+	if f.show(a) {
+		a.setScale(scale)
+	}
 }
 
 func putDialogDword(dst []uint16, index int, value uint32) {

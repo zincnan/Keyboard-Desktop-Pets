@@ -213,8 +213,15 @@ func (s *surface) copyPixels(img *image.RGBA) {
 
 func (s *surface) present(window uintptr, origin point, img *image.RGBA) error {
 	s.copyPixels(img)
+	return s.moveTo(window, origin)
+}
+func (s *surface) moveTo(window uintptr, origin point) error {
+	return s.moveWithAlpha(window, origin, 255)
+}
+
+func (s *surface) moveWithAlpha(window uintptr, origin point, alpha byte) error {
 	size := point{int32(s.width), int32(s.height)}
-	blend := [4]byte{0, 0, 255, 1}
+	blend := [4]byte{0, 0, alpha, 1}
 	ok, _, err := updateLayeredWindow.Call(window, 0, uintptr(unsafe.Pointer(&origin)), uintptr(unsafe.Pointer(&size)), s.dc, uintptr(unsafe.Pointer(&point{})), 0, uintptr(unsafe.Pointer(&blend)), 2)
 	if ok == 0 {
 		return fmt.Errorf("UpdateLayeredWindow: %w", err)

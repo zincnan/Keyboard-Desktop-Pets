@@ -43,9 +43,13 @@
 
 <p><strong>크기 → 크기 직접 입력</strong>에서 25%부터 300%까지 정수로 입력할 수 있어요. 메뉴 스타일은 따뜻한 색상, 어두운 색상, Windows 기본 스타일 중에서 고를 수 있습니다.</p>
 
+<h2>사무 도우미</h2>
+
+<p>파일을 끌어 놓거나 우클릭하면 AI 문서 교정, PDF 병합과 분할, PDF를 Word·Excel·PNG로 변환, ZIP 압축과 해제, 파일과 폴더를 함께 휴지통으로 이동할 수 있습니다. PDF로 인쇄하려면 Microsoft Office가, 교정과 요약에는 AI 서비스가 필요합니다. 대화 상자는 현재 중국어 간체로 표시됩니다.</p>
+
 <details>
   <summary><strong>직접 빌드 및 자동 릴리스</strong></summary>
-  <p>Go 1.23.4 이상이 설치된 Linux 또는 WSL에서 아래 명령을 실행하세요. EXE와 리소스 출처는 <code>dist/</code>에 저장됩니다.</p>
+  <p>Go 1.26.11 이상이 설치된 Linux 또는 WSL에서 아래 명령을 실행하세요. EXE와 리소스 출처는 <code>dist/</code>에 저장됩니다.</p>
   <pre>go test ./...
 ./build.sh</pre>
   <p><code>main</code>에 푸시하면 GitHub Actions가 테스트를 실행하고 두 아키텍처용으로 빌드한 뒤, EXE와 리소스 출처를 Releases에 게시합니다. 위 다운로드 링크는 가장 최근에 게시된 릴리스를 가리킵니다.</p>

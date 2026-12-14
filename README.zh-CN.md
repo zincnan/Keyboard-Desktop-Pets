@@ -43,9 +43,13 @@
 
 <p>在<strong>缩放 → 自定义缩放</strong>中可输入 25% 到 300% 之间的整数百分比。菜单样式可选暖色、深色或 Windows 系统样式。</p>
 
+<h2>办公助手</h2>
+
+<p>把文档拖给桌宠，或打开「办公助手 → AI 助手」进行错别字检查和摘要。「办公助手 → PDF 转换」能在本地把 PDF 转成 Word、Excel 或 PNG。还可以合并拆分 PDF、压缩解压 ZIP，在「删除文件（夹）」里将文件和文件夹一起移入回收站。打印为 PDF 需要本机 Microsoft Office，校对和摘要需要配置 OpenAI 或 Anthropic 兼容服务。生成的文件放在原件旁的「乌萨奇事务所」里。<a href="docs/office.md">查看用法和隐私说明</a></p>
+
 <details>
   <summary><strong>自己编译和自动发布</strong></summary>
-  <p>在装有 Go 1.23.4 或更新版本的 Linux 或 WSL 上运行下面的命令。EXE 和素材署名会写入 <code>dist/</code>。</p>
+  <p>在装有 Go 1.26.11 或更新版本的 Linux 或 WSL 上运行下面的命令。EXE 和素材署名会写入 <code>dist/</code>。</p>
   <pre>go test ./...
 ./build.sh</pre>
   <p>推送到 <code>main</code> 后，GitHub Actions 会运行测试、编译两种架构，并把 EXE 和素材署名传到 Releases。上面的下载链接会拿到最新成功发布的版本。</p>
