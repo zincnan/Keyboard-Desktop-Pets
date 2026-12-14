@@ -36,15 +36,9 @@ func (p *Pose) Work(job Assignment, t float64) {
 		p.face.gaze = spot{}
 		return
 	}
-	// Each team shares a uniform. This pose is a copy, so neither automatic
-	// choices nor the user's saved accessories are overwritten.
-	switch job {
-	case Ambulance:
+	// Only proofreading temporarily overrides the current accessories.
+	if job == Ambulance {
 		p.Outfit = Outfit{"nurse-cap", NoAccessory}
-	case Printer, Notebook, Binder, Scissors:
-		p.Outfit = Outfit{"beret", NoAccessory}
-	case Parcel, Unpack, Garbage:
-		p.Outfit = Outfit{"hard-hat", NoAccessory}
 	}
 	if t < .94 {
 		p.face.signal = surpriseSignal

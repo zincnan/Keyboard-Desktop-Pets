@@ -34,19 +34,28 @@ func TestTemporaryWorkOutfits(t *testing.T) {
 	now := time.Now()
 	for _, actor := range DesktopCharacters() {
 		m := New(actor, now)
-		selected := Outfit{"headphones", "sunglasses"}
-		m.SetOutfit(selected)
-		for job, hat := range map[Assignment]string{
-			Ambulance: "nurse-cap", Printer: "beret", Notebook: "beret", Binder: "beret", Scissors: "beret",
-			Garbage: "hard-hat", Parcel: "hard-hat", Unpack: "hard-hat",
+		for _, selected := range []Outfit{
+			{"headphones", "sunglasses"},
+			{NoAccessory, NoAccessory},
+			{AutoAccessory, AutoAccessory},
 		} {
-			p := m.Frame(now)
-			p.Work(job, 2.4)
-			if p.Outfit != (Outfit{hat, NoAccessory}) || NormalizeOutfit(actor, p.Outfit) != p.Outfit {
-				t.Fatal(actor, job, p.Outfit)
-			}
-			if m.Frame(now).Outfit != selected {
-				t.Fatal("changed saved outfit", actor, job)
+			m.SetOutfit(selected)
+			current := m.Frame(now).Outfit
+			for _, job := range []Assignment{Ambulance, Printer, Notebook, Binder, Scissors, Garbage, Parcel, Unpack, Holding} {
+				want := current
+				if job == Ambulance {
+					want = Outfit{"nurse-cap", NoAccessory}
+				}
+				for _, elapsed := range []float64{.3, 2.4} {
+					p := m.Frame(now)
+					p.Work(job, elapsed)
+					if p.Outfit != want || NormalizeOutfit(actor, p.Outfit) != want {
+						t.Fatalf("%s %s at %.1fs: got %v, want %v", actor, job, elapsed, p.Outfit, want)
+					}
+				}
+				if m.Frame(now).Outfit != current || m.outfit.selection != selected {
+					t.Fatal("changed saved outfit", actor, job)
+				}
 			}
 		}
 	}
