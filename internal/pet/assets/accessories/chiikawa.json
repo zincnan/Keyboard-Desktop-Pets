@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "character": "chiikawa",
+  "music_headwear": "headphones",
+  "accessories": [
+    {"id": "beret", "bounds": [556, 220, 544, 128]},
+    {"id": "headphones", "bounds": [529, 233, 600, 259], "behind_until_y": 394},
+    {"id": "yellow-hat", "bounds": [553, 225, 546, 160]},
+    {"id": "mcdonalds-work-cap", "bounds": [553, 200, 545, 151]},
+    {"id": "red-scoop", "bounds": [552, 219, 724, 167]},
+    {"id": "red-conical", "bounds": [551, 211, 551, 181], "behind_below_y": 363},
+    {"id": "nurse-cap", "bounds": [650, 246, 353, 87]},
+    {"id": "hard-hat", "bounds": [554, 200, 545, 168]},
+    {"id": "retro-headphones", "bounds": [474, 223, 707, 268]},
+    {"id": "kaito-top-hat", "bounds": [520, 38, 618, 297], "covers_above_y": 324},
+    {"id": "liberty-crown", "bounds": [453, 77, 750, 306]},
+    {"id": "sunglasses", "bounds": [633, 352, 397, 115]},
+    {"id": "silver-visor", "bounds": [621, 357, 422, 110]},
+    {"id": "plum-shades", "bounds": [624, 363, 416, 101]}
+  ]
+}

@@ -283,7 +283,7 @@ func (a *application) command(id uintptr, now time.Time) {
 		a.save()
 		return
 	}
-	if id >= menuAccessoryFirst && a.model.Character == pet.Usagi {
+	if id >= menuAccessoryFirst && a.model.Character.Selectable() {
 		accessories, _ := pet.Accessories(a.model.Character)
 		if index := id - menuAccessoryFirst; index < uintptr(len(accessories)) {
 			item := accessories[index]
@@ -357,7 +357,7 @@ func (a *application) selectCharacter(character pet.Character, now time.Time) {
 
 func (a *application) selectAccessory(slot pet.AccessorySlot, id string) {
 	character := a.model.Character
-	if character != pet.Usagi {
+	if !character.Selectable() {
 		return
 	}
 	outfit := pet.NormalizeOutfit(character, a.preferences.Outfits[character])

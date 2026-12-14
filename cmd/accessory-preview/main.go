@@ -37,6 +37,7 @@ type sample struct {
 }
 
 type gallery struct {
+	Character                           pet.Character
 	Headwear, Eyewear                   []choice
 	Samples                             []sample
 	HasHeadwearDrafts, HasEyewearDrafts bool
@@ -44,8 +45,8 @@ type gallery struct {
 
 func main() {
 	out := flag.String("out", "tmp/previews/accessory-library.html", "output HTML file")
-	headwearDir := flag.String("headwear-drafts", "", "optional directory with headwear drafts for preview only")
-	eyewearDir := flag.String("eyewear-drafts", "", "optional directory with eyewear drafts for preview only")
+	headwearDir := flag.String("headwear-drafts", "", "optional directory with Usagi's headwear drafts for preview only")
+	eyewearDir := flag.String("eyewear-drafts", "", "optional directory with Usagi's eyewear drafts for preview only")
 	flag.Parse()
 	if err := writeGallery(*out, *headwearDir, *eyewearDir); err != nil {
 		fmt.Fprintln(os.Stderr, err)
@@ -55,10 +56,6 @@ func main() {
 }
 
 func writeGallery(path, headwearDir, eyewearDir string) error {
-	items, err := pet.Accessories(pet.Usagi)
-	if err != nil {
-		return err
-	}
 	headwearDrafts, err := loadDrafts(headwearDir, string(pet.Headwear))
 	if err != nil {
 		return err
@@ -67,7 +64,43 @@ func writeGallery(path, headwearDir, eyewearDir string) error {
 	if err != nil {
 		return err
 	}
+	renderer, err := pet.NewRenderer(previewWidth, previewHeight)
+	if err != nil {
+		return err
+	}
+	var galleries []gallery
+	for _, character := range pet.DesktopCharacters() {
+		var headwear, eyewear []choice
+		if character == pet.Usagi {
+			headwear, eyewear = headwearDrafts, eyewearDrafts
+		}
+		page, err := buildGallery(renderer, character, headwear, eyewear)
+		if err != nil {
+			return err
+		}
+		galleries = append(galleries, page)
+	}
+	html, err := template.New("gallery").Parse(galleryHTML)
+	if err != nil {
+		return err
+	}
+	var output bytes.Buffer
+	if err := html.Execute(&output, galleries); err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+		return err
+	}
+	return os.WriteFile(path, output.Bytes(), 0644)
+}
+
+func buildGallery(renderer *pet.Renderer, character pet.Character, headwearDrafts, eyewearDrafts []choice) (gallery, error) {
+	items, err := pet.Accessories(character)
+	if err != nil {
+		return gallery{}, err
+	}
 	page := gallery{
+		Character:         character,
 		Headwear:          []choice{{ID: pet.NoAccessory, Name: "头饰留空"}},
 		Eyewear:           []choice{{ID: pet.NoAccessory, Name: "眼饰留空"}},
 		HasHeadwearDrafts: len(headwearDrafts) > 0,
@@ -86,21 +119,17 @@ func writeGallery(path, headwearDir, eyewearDir string) error {
 	}
 	page.Headwear, err = applyDrafts(page.Headwear, headwearDrafts)
 	if err != nil {
-		return err
+		return gallery{}, err
 	}
 	page.Eyewear, err = applyDrafts(page.Eyewear, eyewearDrafts)
 	if err != nil {
-		return err
-	}
-	renderer, err := pet.NewRenderer(previewWidth, previewHeight)
-	if err != nil {
-		return err
+		return gallery{}, err
 	}
 	for _, hat := range page.Headwear {
 		for _, glasses := range page.Eyewear {
-			frame, err := renderer.DrawUsagiOutfit(pet.Outfit{Headwear: hat.accessoryID(), Eyewear: glasses.accessoryID()}, false)
+			frame, err := renderer.DrawOutfit(character, pet.Outfit{Headwear: hat.accessoryID(), Eyewear: glasses.accessoryID()}, false)
 			if err != nil {
-				return err
+				return gallery{}, err
 			}
 			for _, draft := range []*accessoryDraft{hat.draft, glasses.draft} {
 				if draft != nil {
@@ -109,22 +138,11 @@ func writeGallery(path, headwearDir, eyewearDir string) error {
 			}
 			var imageBuffer bytes.Buffer
 			if err := png.Encode(&imageBuffer, frame); err != nil {
-				return err
+				return gallery{}, err
 			}
 			url := "data:image/png;base64," + base64.StdEncoding.EncodeToString(imageBuffer.Bytes())
 			page.Samples = append(page.Samples, sample{hat, glasses, template.URL(url)})
 		}
 	}
-	html, err := template.New("gallery").Parse(galleryHTML)
-	if err != nil {
-		return err
-	}
-	var output bytes.Buffer
-	if err := html.Execute(&output, page); err != nil {
-		return err
-	}
-	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
-		return err
-	}
-	return os.WriteFile(path, output.Bytes(), 0644)
+	return page, nil
 }

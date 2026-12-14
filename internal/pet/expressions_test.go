@@ -6,26 +6,30 @@ import (
 	"testing"
 )
 
-func TestUsagiExpressionPreviewsAreDistinct(t *testing.T) {
-	entries, err := UsagiExpressions()
-	if err != nil {
-		t.Fatal(err)
-	}
+func TestExpressionPreviewsAreDistinct(t *testing.T) {
 	renderer, err := NewRenderer(Width, Height)
 	if err != nil {
 		t.Fatal(err)
 	}
-	seen := make(map[[32]byte]string, len(entries))
-	for _, entry := range entries {
-		frame, err := renderer.DrawUsagiExpression(entry.ID)
-		if err != nil {
-			t.Fatal(err)
-		}
-		digest := sha256.Sum256(frame.Pix)
-		if first, repeated := seen[digest]; repeated {
-			t.Fatalf("%q and %q rendered the same expression", first, entry.ID)
-		}
-		seen[digest] = entry.ID
+	for _, character := range DesktopCharacters() {
+		t.Run(string(character), func(t *testing.T) {
+			entries, err := Expressions(character)
+			if err != nil || len(entries) == 0 {
+				t.Fatalf("could not load expressions: %v", err)
+			}
+			seen := make(map[[32]byte]string, len(entries))
+			for _, entry := range entries {
+				frame, err := renderer.DrawExpression(character, entry.ID)
+				if err != nil {
+					t.Fatal(err)
+				}
+				digest := sha256.Sum256(frame.Pix)
+				if first, repeated := seen[digest]; repeated {
+					t.Fatalf("%q and %q rendered the same expression", first, entry.ID)
+				}
+				seen[digest] = entry.ID
+			}
+		})
 	}
 }
 
@@ -50,7 +54,7 @@ func TestUsagiExpressionPackSupportsAnotherIdleExpression(t *testing.T) {
 	if picked != "soft-smile" || pack.byID[picked].Face.Smile != .4 {
 		t.Fatalf("new profile didn't join the idle animation pool: %q", picked)
 	}
-	original, err := loadUsagiExpressions()
+	original, err := expressionLoaders[Usagi]()
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -60,7 +64,7 @@ func TestUsagiExpressionPackSupportsAnotherIdleExpression(t *testing.T) {
 }
 
 func TestUsagiHappyPreviewUsesAClosedMouth(t *testing.T) {
-	pack, err := loadUsagiExpressions()
+	pack, err := expressionLoaders[Usagi]()
 	if err != nil {
 		t.Fatal(err)
 	}

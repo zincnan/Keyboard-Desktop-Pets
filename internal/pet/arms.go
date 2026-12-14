@@ -20,6 +20,15 @@ func drawArms(d *gg.Context, character Character, p Pose, mouse spot) {
 		rightTip.y--
 	}
 	if style, ok := seatedStyles[character]; ok {
+		if p.Mood == Stretching {
+			stretch := math.Sin(math.Pi * p.Progress)
+			if p.Input.RightHand.Key == NoKey {
+				rightTip = mixSpot(rightTip, spot{528, 468}, stretch)
+			}
+			if p.Input.LeftHand.Key == NoKey {
+				leftTip = mixSpot(leftTip, spot{1138, 457}, stretch)
+			}
+		}
 		drawSeatedArms(d, style, leftTip, rightTip, seatedHasSnack(p))
 		return
 	}
@@ -137,24 +146,6 @@ func drawCuff(d *gg.Context, shoulder, tip spot, radius float64, palette armPale
 	d.QuadraticTo(-radius*1.40, 0, -radius*1.17, radius*.77)
 	stroke(d, 0xc0d3ee, 4.0)
 	d.Pop()
-}
-
-func drawSeatedFace(d *gg.Context, style seatedStyle, p Pose) {
-	phase := math.Mod(p.Time+4.5, 5.6)
-	if phase < 5.42 && p.Mood != Sleeping && p.Mood != Yawn {
-		return
-	}
-	if p.Mood == Yawn && (p.Progress < .27 || p.Progress > .77) {
-		return
-	}
-	for i, pos := range style.eyes {
-		x, y := pos.x, pos.y
-		magnitude := style.eyeCover.x / 33
-		oval(d, x, y, style.eyeCover.x, style.eyeCover.y, style.eyeTint[i], 1)
-		d.MoveTo(x-20*magnitude, y+5)
-		d.QuadraticTo(x, y+21*magnitude, x+20*magnitude, y+5)
-		stroke(d, style.palette.ink, 7)
-	}
 }
 
 func drawSceneEffects(d *gg.Context, character Character, p Pose) {

@@ -1,0 +1,93 @@
+{
+  "version": 1,
+  "character": "chiikawa",
+  "expressions": [
+    {
+      "id": "neutral",
+      "name": "常态",
+      "description": "保留吉伊的短弧眉和合起来的小嘴。",
+      "usage": "默认表情。",
+      "face": {}
+    },
+    {
+      "id": "focused",
+      "name": "专注",
+      "description": "双眼稍窄，嘴线轻轻收紧。",
+      "usage": "打字时看向键盘。",
+      "face": {
+        "focus": 0.65
+      }
+    },
+    {
+      "id": "happy",
+      "name": "开心 · 闭嘴笑",
+      "description": "嘴角轻轻抬起，保留圆眼。",
+      "usage": "空闲、招手或继续打字时出现。",
+      "idle_weight": 3,
+      "while_typing": true,
+      "face": {
+        "smile": 0.72
+      }
+    },
+    {
+      "id": "curious",
+      "name": "疑惑",
+      "description": "一边眉毛略抬，小嘴收圆。",
+      "usage": "被注视或空闲时出现。",
+      "idle_weight": 1,
+      "face": {
+        "doubt": 0.62,
+        "mouth_open": 0.24
+      }
+    },
+    {
+      "id": "content",
+      "name": "满足",
+      "description": "嘴角上扬，眼睛合成浅弧。",
+      "usage": "吃零食或空闲时出现。",
+      "idle_weight": 2,
+      "face": {
+        "smile": 0.88,
+        "eye_closure": 1
+      }
+    },
+    {
+      "id": "sleepy",
+      "name": "困倦",
+      "description": "双眼缓缓垂下。",
+      "usage": "长时间没有操作时出现。",
+      "face": {
+        "eye_closure": 0.68
+      }
+    },
+    {
+      "id": "surprised",
+      "name": "惊讶",
+      "description": "眼睛睁圆，嘴巴短暂张开。",
+      "usage": "双击或睡醒时短暂出现。",
+      "face": {
+        "surprise": 0.82,
+        "mouth_open": 0.43
+      }
+    },
+    {
+      "id": "downcast",
+      "name": "委屈",
+      "description": "眉心微抬，眼里多一点水光。",
+      "usage": "空闲时偶尔出现。",
+      "idle_weight": 2,
+      "face": {
+        "frown": 0.8
+      }
+    },
+    {
+      "id": "dreamy",
+      "name": "发呆",
+      "description": "眼皮稍低，小嘴轻轻放松。",
+      "usage": "发呆时视线偏向一侧。",
+      "face": {
+        "eye_closure": 0.25
+      }
+    }
+  ]
+}

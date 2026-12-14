@@ -22,6 +22,11 @@ type galleryCard struct {
 	Preview template.URL
 }
 
+type gallerySection struct {
+	Character pet.Character
+	Cards     []galleryCard
+}
+
 func main() {
 	out := flag.String("out", "tmp/previews/expression-library.html", "output HTML file")
 	flag.Parse()
@@ -33,33 +38,37 @@ func main() {
 }
 
 func writeGallery(path string) error {
-	profiles, err := pet.UsagiExpressions()
-	if err != nil {
-		return err
-	}
 	renderer, err := pet.NewRenderer(900, 682)
 	if err != nil {
 		return err
 	}
-	cards := make([]galleryCard, 0, len(profiles))
-	for _, profile := range profiles {
-		frame, err := renderer.DrawUsagiExpression(profile.ID)
+	var sections []gallerySection
+	for _, character := range pet.DesktopCharacters() {
+		profiles, err := pet.Expressions(character)
 		if err != nil {
 			return err
 		}
-		var image bytes.Buffer
-		if err := png.Encode(&image, frame); err != nil {
-			return err
+		section := gallerySection{Character: character, Cards: make([]galleryCard, 0, len(profiles))}
+		for _, profile := range profiles {
+			frame, err := renderer.DrawExpression(character, profile.ID)
+			if err != nil {
+				return err
+			}
+			var image bytes.Buffer
+			if err := png.Encode(&image, frame); err != nil {
+				return err
+			}
+			url := "data:image/png;base64," + base64.StdEncoding.EncodeToString(image.Bytes())
+			section.Cards = append(section.Cards, galleryCard{Expression: profile, Preview: template.URL(url)})
 		}
-		url := "data:image/png;base64," + base64.StdEncoding.EncodeToString(image.Bytes())
-		cards = append(cards, galleryCard{Expression: profile, Preview: template.URL(url)})
+		sections = append(sections, section)
 	}
 	page, err := template.New("gallery").Parse(galleryHTML)
 	if err != nil {
 		return err
 	}
 	var output bytes.Buffer
-	if err := page.Execute(&output, cards); err != nil {
+	if err := page.Execute(&output, sections); err != nil {
 		return err
 	}
 	if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {

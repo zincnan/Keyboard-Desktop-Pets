@@ -18,22 +18,25 @@ var usagiFacePNG []byte
 
 const faceInk = 0x371a11
 
+type facePatchOval struct{ x, y, width, height float64 }
+
 func clearUsagiFeatures(upper *image.RGBA) error {
-	skin, err := png.Decode(bytes.NewReader(usagiFacePNG))
-	if err != nil {
-		return fmt.Errorf("load Usagi face patch: %w", err)
-	}
 	area := image.Rect(659, 299, 1001, 530)
+	eyebrows := []image.Rectangle{image.Rect(659, 299, 795, 403), image.Rect(871, 299, 1001, 403)}
+	regions := []facePatchOval{{760, 413, 40, 40}, {903, 414, 41, 40}, {833, 480, 52, 40}}
+	return blendFacePatch(upper, usagiFacePNG, area, eyebrows, regions)
+}
+
+func blendFacePatch(upper *image.RGBA, pixels []byte, area image.Rectangle, eyebrows []image.Rectangle, regions []facePatchOval) error {
+	skin, err := png.Decode(bytes.NewReader(pixels))
+	if err != nil {
+		return fmt.Errorf("load face patch: %w", err)
+	}
 	if skin.Bounds().Size() != area.Size() {
-		return fmt.Errorf("unexpected Usagi face patch dimensions %v", skin.Bounds().Size())
+		return fmt.Errorf("unexpected face patch dimensions %v", skin.Bounds().Size())
 	}
 	// Feather in the skin around individual features. The original cheeks,
 	// silhouette and texture between the features stay on the seated layer.
-	eyebrows := [...]image.Rectangle{image.Rect(659, 299, 795, 403), image.Rect(871, 299, 1001, 403)}
-	regions := [...]struct{ x, y, width, height float64 }{
-		{760, 413, 40, 40}, {903, 414, 41, 40},
-		{833, 480, 52, 40},
-	}
 	mask := image.NewAlpha(area)
 	for y := area.Min.Y; y < area.Max.Y; y++ {
 		for x := area.Min.X; x < area.Max.X; x++ {
@@ -58,7 +61,7 @@ func drawUsagiFace(d *gg.Context, style seatedStyle, pose Pose) {
 	for i, center := range style.eyes {
 		side := float64(i*2 - 1)
 		drawUsagiBrow(d, side, face)
-		drawUsagiEye(d, center, side, face)
+		drawAnimatedEye(d, center, side, face, usagiEyes)
 	}
 	open := face.features.MouthOpen
 	if pose.Mood == Yawn {
@@ -82,7 +85,16 @@ func drawUsagiBrow(d *gg.Context, side float64, face facePose) {
 	stroke(d, faceInk, 8)
 }
 
-func drawUsagiEye(d *gg.Context, center spot, side float64, face facePose) {
+type animatedEyes struct {
+	radius, gaze, upperShine, lowerShine spot
+	lidHalfWidth                         float64
+}
+
+var usagiEyes = animatedEyes{
+	radius: spot{29, 29}, gaze: spot{14, 13}, upperShine: spot{10.5, 8.5}, lowerShine: spot{8.5, 4.1}, lidHalfWidth: 20,
+}
+
+func drawAnimatedEye(d *gg.Context, center spot, side float64, face facePose, style animatedEyes) {
 	const white = 0xfff9f5
 	f := face.features
 	closure := max(face.blink, f.EyeClosure)
@@ -90,23 +102,23 @@ func drawUsagiEye(d *gg.Context, center spot, side float64, face facePose) {
 		closure = max(closure, f.Wink)
 	}
 	open := 1 - closure
-	x := center.x + 14*face.gaze.x
-	y := center.y + 13*face.gaze.y - 5*f.Smile + 7*f.EyeClosure*(1-f.Smile)
-	rx := 29 + 1.5*f.Doubt + 4*f.Surprise
-	ry := (29 - 6*f.Focus - 4*f.Smile + 3*f.Doubt + 6*f.Surprise) * open
+	x := center.x + style.gaze.x*face.gaze.x
+	y := center.y + style.gaze.y*face.gaze.y - 5*f.Smile + 7*f.EyeClosure*(1-f.Smile)
+	rx := style.radius.x + 1.5*f.Doubt + 4*f.Surprise
+	ry := (style.radius.y - 6*f.Focus - 4*f.Smile + 3*f.Doubt + 6*f.Surprise) * open
 	if ry > 4 {
 		oval(d, x, y, rx, ry, faceInk, 1)
 		shine := smoothProgress((open - .22) / .45)
-		oval(d, x-3+face.gaze.x*3, y-ry*.32, (10.5+3*f.Frown)*shine, (8.5+2*f.Frown)*open*shine, white, 1)
-		oval(d, x+1+face.gaze.x*2, y+ry*.42, (8.5+3*f.Frown)*shine, (4.1+2*f.Frown)*open*shine, white, 1)
+		oval(d, x-3+face.gaze.x*3, y-ry*.32, (style.upperShine.x+3*f.Frown)*shine, (style.upperShine.y+2*f.Frown)*open*shine, white, 1)
+		oval(d, x+1+face.gaze.x*2, y+ry*.42, (style.lowerShine.x+3*f.Frown)*shine, (style.lowerShine.y+2*f.Frown)*open*shine, white, 1)
 	}
 	if open < .29 {
 		// Return the eyelid to the eye socket as the dark shape closes.
 		untilClosed := smoothProgress(open / .29)
 		x = blend(center.x, x, untilClosed)
 		y = blend(center.y, y, untilClosed)
-		d.MoveTo(x-20, y+4)
-		d.QuadraticTo(x, y+16-23*f.Smile, x+20, y+4)
+		d.MoveTo(x-style.lidHalfWidth, y+4)
+		d.QuadraticTo(x, y+16-23*f.Smile, x+style.lidHalfWidth, y+4)
 		stroke(d, faceInk, blend(7, 3.2, untilClosed))
 	}
 }
@@ -140,13 +152,13 @@ func drawUsagiMouth(d *gg.Context, open float64, features faceFeatures) {
 	stroke(d, faceInk, 7.2)
 }
 
-func drawUsagiSignal(d *gg.Context, face facePose) {
+func drawFaceSignal(d *gg.Context, at spot, face facePose) {
 	if face.signal == noFaceSignal {
 		return
 	}
 	p := face.signalProgress
 	alpha := smoothProgress(p/.19) * smoothProgress((1-p)/.27)
-	x, y := 1102.0, 280-30*p
+	x, y := at.x, at.y-30*p
 	label := "?"
 	tint := uint32(0xffe59c)
 	if face.signal == surpriseSignal {

@@ -12,6 +12,7 @@ import (
 
 type accessoryLayers struct {
 	back, front image.Image
+	coversAbove int
 }
 
 func prepareAccessories(pack *accessoryPack, scaleX, scaleY float64) map[string]accessoryLayers {
@@ -24,7 +25,9 @@ func prepareAccessories(pack *accessoryPack, scaleX, scaleY float64) map[string]
 		)
 		img := image.NewRGBA(bounds)
 		xdraw.ApproxBiLinear.Scale(img, bounds, item.sprite, item.sprite.Bounds(), draw.Src, nil)
-		layer := accessoryLayers{front: img}
+		layer := accessoryLayers{
+			front: img, coversAbove: int(math.Round(float64(item.CoversAboveY) * scaleY)),
+		}
 		if boundary := max(item.BehindUntilY, item.BehindBelowY); boundary > 0 {
 			split := int(math.Round(float64(boundary) * scaleY))
 			layer.back = img.SubImage(image.Rect(bounds.Min.X, bounds.Min.Y, bounds.Max.X, split))
@@ -46,23 +49,36 @@ func drawAccessoryLayer(canvas *image.RGBA, layer image.Image) {
 
 // DrawUsagiOutfit renders a fixed combination through the same layers as the pet.
 func (r *Renderer) DrawUsagiOutfit(outfit Outfit, listening bool) (*image.RGBA, error) {
+	return r.DrawOutfit(Usagi, outfit, listening)
+}
+
+// DrawOutfit renders a character with fixed accessories and a neutral face.
+func (r *Renderer) DrawOutfit(character Character, outfit Outfit, listening bool) (*image.RGBA, error) {
 	if outfit.Headwear == "" {
 		outfit.Headwear = NoAccessory
 	}
 	if outfit.Eyewear == "" {
 		outfit.Eyewear = NoAccessory
 	}
-	if normalized := NormalizeOutfit(Usagi, outfit); normalized != outfit || outfit.Headwear == AutoAccessory || outfit.Eyewear == AutoAccessory {
+	if normalized := NormalizeOutfit(character, outfit); normalized != outfit || outfit.Headwear == AutoAccessory || outfit.Eyewear == AutoAccessory {
 		return nil, fmt.Errorf("the outfit preview needs fixed accessories or empty slots")
 	}
-	return r.Draw(Usagi, Pose{
+	pack, err := expressionLoaders[character]()
+	if err != nil {
+		return nil, err
+	}
+	return r.Draw(character, Pose{
 		Input:  InputFeedback{LeftHand: HandFeedback{Key: NoKey}, RightHand: HandFeedback{Key: NoKey}},
 		Outfit: outfit, Listening: listening, MusicTime: .42,
+		face: facePose{features: pack.byID[neutralExpression].Face},
 	}), nil
 }
 
-func drawUsagiMusic(d *gg.Context, elapsed float64) {
-	const tint = 0xb46c8c
+func drawMusic(d *gg.Context, character Character, elapsed float64) {
+	tint := uint32(0xb46c8c)
+	if character == Hachiware {
+		tint = 0x668bb9
+	}
 	for i := 0; i < 2; i++ {
 		t := math.Mod(elapsed*.88+float64(i)*.53, 1)
 		alpha := math.Sin(math.Pi * t)

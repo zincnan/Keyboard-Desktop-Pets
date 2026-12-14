@@ -66,7 +66,7 @@ func (a *outfitAnimation) frame(now time.Time, mood Mood) (outfit Outfit, listen
 	if !a.musicEnd.IsZero() && (tired || !now.Before(a.musicEnd)) {
 		a.endMusic(now)
 	}
-	if !tired && a.musicEnd.IsZero() && !now.Before(a.nextMusic) {
+	if !tired && mood != Stretching && mood != Daydreaming && a.musicEnd.IsZero() && !now.Before(a.nextMusic) {
 		a.startMusic(now)
 	}
 	listening = a.listening(now)

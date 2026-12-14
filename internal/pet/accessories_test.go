@@ -27,9 +27,16 @@ func TestUsagiDefaultsToEmptyAccessorySlots(t *testing.T) {
 	}
 }
 
-func TestUsagiMusicAndAccessoriesComposeWithInput(t *testing.T) {
+func TestMusicAndAccessoriesComposeWithInput(t *testing.T) {
+	for _, character := range DesktopCharacters() {
+		t.Run(string(character), func(t *testing.T) { verifyMusicAndOutfit(t, character) })
+	}
+}
+
+func verifyMusicAndOutfit(t *testing.T, character Character) {
+	t.Helper()
 	start := time.Now()
-	m := New(Usagi, start)
+	m := New(character, start)
 	m.outfit.nextHeadwear = start.Add(10 * time.Millisecond)
 	m.SetOutfit(Outfit{Headwear: AutoAccessory, Eyewear: "sunglasses"})
 	rest := m.Frame(start.Add(50 * time.Millisecond))
@@ -77,7 +84,7 @@ func TestUsagiStartsMusicAutomaticallyAndKeepsSlotsIndependent(t *testing.T) {
 	}
 	m.Select(Hachiware, start.Add(150*time.Millisecond))
 	frame = m.Frame(start.Add(200 * time.Millisecond))
-	if frame.Listening || frame.Outfit != (Outfit{}) {
+	if frame.Listening || frame.Outfit != (Outfit{NoAccessory, NoAccessory}) {
 		t.Fatal("changing character carried over Usagi's music or outfit")
 	}
 }
@@ -94,7 +101,7 @@ func TestAccessoryLibraryCanRegisterAnotherItem(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	pack, err := decodeAccessories(data, Usagi)
+	pack, err := decodeAccessories(data, Usagi, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -103,16 +110,19 @@ func TestAccessoryLibraryCanRegisterAnotherItem(t *testing.T) {
 	}
 }
 
-func TestUsagiAccessoryRearLayerDirections(t *testing.T) {
+func TestAccessoryRearLayerDirections(t *testing.T) {
 	r, err := NewRenderer(600, 455)
 	if err != nil {
 		t.Fatal(err)
 	}
-	hat, headphones := r.accessories["red-conical"], r.accessories["headphones"]
-	if hat.back == nil || hat.front == nil || hat.back.Bounds().Min.Y != hat.front.Bounds().Max.Y {
-		t.Fatal("the lower brim must draw behind Usagi and meet the front of the hat")
-	}
-	if headphones.back == nil || headphones.front == nil || headphones.back.Bounds().Max.Y != headphones.front.Bounds().Min.Y {
-		t.Fatal("the upper headband must draw behind Usagi and meet the earcups")
+	for _, character := range DesktopCharacters() {
+		items := r.accessories[character]
+		hat, headphones := items["red-conical"], items["headphones"]
+		if hat.back == nil || hat.front == nil || hat.back.Bounds().Min.Y != hat.front.Bounds().Max.Y {
+			t.Fatalf("%s: lower brim must draw behind the head and meet the front of the hat", character)
+		}
+		if headphones.back == nil || headphones.front == nil || headphones.back.Bounds().Max.Y != headphones.front.Bounds().Min.Y {
+			t.Fatalf("%s: upper headband must draw behind the ears and meet the earcups", character)
+		}
 	}
 }

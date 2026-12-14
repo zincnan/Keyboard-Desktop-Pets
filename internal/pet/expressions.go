@@ -2,7 +2,7 @@ package pet
 
 import (
 	"bytes"
-	_ "embed"
+	"embed"
 	"encoding/json"
 	"fmt"
 	"image"
@@ -19,6 +19,7 @@ const (
 	contentExpression   = "content"
 	sleepyExpression    = "sleepy"
 	surprisedExpression = "surprised"
+	dreamyExpression    = "dreamy"
 )
 
 type faceFeatures struct {
@@ -63,16 +64,28 @@ type expressionPack struct {
 	idleWeight  int
 }
 
-//go:embed assets/expressions/usagi.json
-var usagiExpressions []byte
+//go:embed assets/expressions/*.json
+var expressionAssets embed.FS
 
-var loadUsagiExpressions = sync.OnceValues(func() (*expressionPack, error) {
-	pack, err := decodeExpressionPack(usagiExpressions, Usagi)
-	if err != nil {
-		return nil, fmt.Errorf("load Usagi expression pack: %w", err)
-	}
-	return pack, nil
-})
+var expressionLoaders = map[Character]func() (*expressionPack, error){
+	Usagi:     expressionLoader(Usagi),
+	Hachiware: expressionLoader(Hachiware),
+	Chiikawa:  expressionLoader(Chiikawa),
+}
+
+func expressionLoader(character Character) func() (*expressionPack, error) {
+	return sync.OnceValues(func() (*expressionPack, error) {
+		data, err := expressionAssets.ReadFile("assets/expressions/" + string(character) + ".json")
+		if err != nil {
+			return nil, err
+		}
+		pack, err := decodeExpressionPack(data, character)
+		if err != nil {
+			return nil, fmt.Errorf("load %s expression pack: %w", character, err)
+		}
+		return pack, nil
+	})
+}
 
 func decodeExpressionPack(data []byte, character Character) (*expressionPack, error) {
 	decoder := json.NewDecoder(bytes.NewReader(data))
@@ -131,9 +144,18 @@ func (p *expressionPack) idleExpression(choice int) string {
 	return neutralExpression
 }
 
-// UsagiExpressions lists the profiles used by the desktop pet and its gallery.
+// UsagiExpressions lists Usagi's profiles.
 func UsagiExpressions() ([]Expression, error) {
-	pack, err := loadUsagiExpressions()
+	return Expressions(Usagi)
+}
+
+// Expressions lists the profiles used by a character and its gallery.
+func Expressions(character Character) ([]Expression, error) {
+	load := expressionLoaders[character]
+	if load == nil {
+		return nil, nil
+	}
+	pack, err := load()
 	if err != nil {
 		return nil, err
 	}
@@ -142,19 +164,28 @@ func UsagiExpressions() ([]Expression, error) {
 
 // DrawUsagiExpression previews one expression with the same renderer as the pet.
 func (r *Renderer) DrawUsagiExpression(id string) (*image.RGBA, error) {
-	pack, err := loadUsagiExpressions()
+	return r.DrawExpression(Usagi, id)
+}
+
+// DrawExpression previews one expression with the same renderer as the pet.
+func (r *Renderer) DrawExpression(character Character, id string) (*image.RGBA, error) {
+	load := expressionLoaders[character]
+	if load == nil {
+		return nil, fmt.Errorf("%s has no expression library", character)
+	}
+	pack, err := load()
 	if err != nil {
 		return nil, err
 	}
 	profile, found := pack.byID[id]
 	if !found {
-		return nil, fmt.Errorf("unknown Usagi expression %q", id)
+		return nil, fmt.Errorf("unknown %s expression %q", character, id)
 	}
-	frame := r.Draw(Usagi, Pose{
+	frame := r.Draw(character, Pose{
 		Input: InputFeedback{LeftHand: HandFeedback{Key: NoKey}, RightHand: HandFeedback{Key: NoKey}},
 		face:  facePose{features: profile.Face},
 	})
-	head := seatedStyles[Usagi].icon
+	head := seatedStyles[character].icon
 	crop := image.Rect(
 		int(math.Floor(float64(head.Min.X-sceneLeft)*r.scaleX)), int(math.Floor(float64(head.Min.Y)*r.scaleY)),
 		int(math.Ceil(float64(head.Max.X-sceneLeft)*r.scaleX)), int(math.Ceil(float64(head.Max.Y)*r.scaleY)),

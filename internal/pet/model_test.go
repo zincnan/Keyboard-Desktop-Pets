@@ -78,6 +78,30 @@ func TestDesktopCharacterCycle(t *testing.T) {
 	}
 }
 
+func TestFriendIdleBreakYieldsToInput(t *testing.T) {
+	for _, character := range []Character{Hachiware, Chiikawa} {
+		for _, action := range []Mood{Daydreaming, Stretching} {
+			start := time.Now()
+			m := New(character, start)
+			at := start.Add(3 * time.Second)
+			m.idleBreak = idleBreak{mood: action, next: at, started: at, duration: 2 * time.Second}
+			rest := m.Frame(at.Add(500 * time.Millisecond))
+			if rest.Mood != action || rest.Progress != .25 {
+				t.Fatalf("%s: unexpected idle action: %+v", character, rest)
+			}
+			if action == Daydreaming && (rest.face.gaze.y >= 0 || m.face.expression != dreamyExpression) {
+				t.Fatalf("%s: daydream did not change expression and gaze: %+v", character, rest.face)
+			}
+			key := KeyIndex(0x24, 0, 'J')
+			m.Key(key, true, at.Add(520*time.Millisecond))
+			typing := m.Frame(at.Add(595 * time.Millisecond))
+			if typing.Mood != Typing || typing.Input.LeftHand.Key != key || !m.idleBreak.started.IsZero() {
+				t.Fatalf("%s: keyboard did not interrupt idle action: %+v", character, typing)
+			}
+		}
+	}
+}
+
 func checkBounds(t *testing.T, frame *image.RGBA, character Character, mood Mood) {
 	t.Helper()
 	bounds := frame.Bounds()

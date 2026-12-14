@@ -1,4 +1,4 @@
-# 乌萨奇表情库
+# 桌宠表情库
 
 运行下面的命令，再打开 `tmp/previews/expression-library.html`。预览使用桌宠的渲染代码，列出当前表情、使用场景和可以放大的画面。
 
@@ -6,7 +6,7 @@
 go run ./cmd/expression-preview
 ```
 
-表情定义存放在 [internal/pet/assets/expressions/usagi.json](../internal/pet/assets/expressions/usagi.json)。每条记录都需要唯一的 `id`、名称、描述和出现时机。增加一条记录后重新生成预览，就可以检查效果。
+在预览页选择乌萨奇、小八或吉伊。表情分别定义在 [乌萨奇](../internal/pet/assets/expressions/usagi.json)、[小八](../internal/pet/assets/expressions/hachiware.json)和 [吉伊](../internal/pet/assets/expressions/chiikawa.json)的配置中。每条记录都需要唯一的 `id`、名称、描述和出现时机。增加一条记录后重新生成预览，就可以检查效果。
 
 | 字段 | 含义 |
 | --- | --- |
@@ -21,4 +21,4 @@ go run ./cmd/expression-preview
 | `idle_weight` | 空闲时抽到该表情的相对权重。`0` 或省略时不参与抽取 |
 | `while_typing` | 允许抽到的空闲表情在打字时继续播放 |
 
-脸部参数取值为 `0` 至 `1`，空闲权重取 `0` 至 `100` 的整数。`neutral`、`focused`、`happy`、`curious`、`content`、`sleepy`、`surprised` 对应已有的触发规则。新增表情可以像 `smug` 和 `downcast` 一样使用独立 ID 和正数空闲权重。眨眼、打哈欠和头顶符号可与表情组合，由现有动作控制。确认后用 `./build.sh` 将表情库编入两个 Windows EXE。
+脸部参数取值为 `0` 至 `1`，空闲权重取 `0` 至 `100` 的整数。`neutral`、`focused`、`happy`、`curious`、`content`、`sleepy`、`surprised` 对应共有的触发规则，小八和吉伊发呆时使用各自的 `dreamy`。新增表情可以像 `smug` 和 `downcast` 一样使用独立 ID 和正数空闲权重。眨眼、打哈欠和头顶符号可与表情组合。确认后用 `./build.sh` 将表情库编入两个 Windows EXE。

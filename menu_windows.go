@@ -55,7 +55,7 @@ func (a *application) menuEntries() []menuEntry {
 		{id: menuGreeting, label: t.greet},
 		{id: menuSnack, label: t.snack, shortcut: a.menuShortcut(hotSnack, "Ctrl+Alt+F")},
 	}
-	if a.model.Character == pet.Usagi {
+	if a.model.Character.Selectable() {
 		music := t.listen
 		if a.model.Listening(time.Now()) {
 			music = t.stopMusic
@@ -91,7 +91,7 @@ func (a *application) menuEntries() []menuEntry {
 		styleItems[i] = menuEntry{id: menuStyleFirst + uintptr(i), label: name, checked: a.preferences.MenuStyle == menuStyles[i]}
 	}
 	items := []menuEntry{{label: t.characters, children: characters}, {label: t.actions, children: actions}}
-	if a.model.Character == pet.Usagi {
+	if a.model.Character.Selectable() {
 		items = append(items, menuEntry{label: t.outfit, children: a.outfitMenu(t)})
 	}
 	items = append(items,

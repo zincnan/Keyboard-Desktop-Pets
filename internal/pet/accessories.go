@@ -35,6 +35,7 @@ type Accessory struct {
 	Bounds       [4]int            `json:"bounds"`
 	BehindUntilY int               `json:"behind_until_y"`
 	BehindBelowY int               `json:"behind_below_y"`
+	CoversAboveY int               `json:"covers_above_y"`
 	Auto         bool              `json:"auto"`
 	sprite       image.Image
 }
@@ -59,19 +60,36 @@ type accessoryPack struct {
 //go:embed assets/accessories/*.json assets/accessories/*.png
 var accessoryAssets embed.FS
 
-var loadUsagiAccessories = sync.OnceValues(func() (*accessoryPack, error) {
-	data, err := accessoryAssets.ReadFile("assets/accessories/usagi.json")
-	if err != nil {
-		return nil, err
-	}
-	pack, err := decodeAccessories(data, Usagi)
-	if err != nil {
-		return nil, fmt.Errorf("load Usagi accessory library: %w", err)
-	}
-	return pack, nil
-})
+var loadUsagiAccessories = accessoryLoader(Usagi, nil)
+var accessoryLoaders = map[Character]func() (*accessoryPack, error){
+	Usagi:     loadUsagiAccessories,
+	Hachiware: accessoryLoader(Hachiware, loadUsagiAccessories),
+	Chiikawa:  accessoryLoader(Chiikawa, loadUsagiAccessories),
+}
 
-func decodeAccessories(data []byte, character Character) (*accessoryPack, error) {
+func accessoryLoader(character Character, source func() (*accessoryPack, error)) func() (*accessoryPack, error) {
+	return sync.OnceValues(func() (*accessoryPack, error) {
+		data, err := accessoryAssets.ReadFile("assets/accessories/" + string(character) + ".json")
+		if err != nil {
+			return nil, err
+		}
+		var shared map[string]Accessory
+		if source != nil {
+			base, err := source()
+			if err != nil {
+				return nil, err
+			}
+			shared = base.byID
+		}
+		pack, err := decodeAccessories(data, character, shared)
+		if err != nil {
+			return nil, fmt.Errorf("load %s accessory library: %w", character, err)
+		}
+		return pack, nil
+	})
+}
+
+func decodeAccessories(data []byte, character Character, shared map[string]Accessory) (*accessoryPack, error) {
 	decoder := json.NewDecoder(bytes.NewReader(data))
 	decoder.DisallowUnknownFields()
 	var pack accessoryPack
@@ -87,6 +105,10 @@ func decodeAccessories(data []byte, character Character) (*accessoryPack, error)
 	pack.byID = make(map[string]Accessory, len(pack.Items))
 	pack.autoHeadwear, pack.autoEyewear = []string{NoAccessory}, []string{NoAccessory}
 	for i, item := range pack.Items {
+		if base, found := shared[item.ID]; found && item.Sprite == "" {
+			item.Slot, item.Names, item.Sprite, item.Auto = base.Slot, base.Names, base.Sprite, base.Auto
+			item.sprite = base.sprite
+		}
 		if item.ID == "" || item.ID == AutoAccessory || item.ID == NoAccessory || item.Names["en"] == "" {
 			return nil, fmt.Errorf("accessory %d needs a unique ID and English name", i+1)
 		}
@@ -108,17 +130,22 @@ func decodeAccessories(data []byte, character Character) (*accessoryPack, error)
 				return nil, fmt.Errorf("accessory %q has an invalid rear layer boundary", item.ID)
 			}
 		}
+		if edge := item.CoversAboveY; edge != 0 && (item.Slot != Headwear || edge <= y || edge >= y+height) {
+			return nil, fmt.Errorf("accessory %q has an invalid crown coverage boundary", item.ID)
+		}
 		if filepath.Base(item.Sprite) != item.Sprite || filepath.Ext(item.Sprite) != ".png" {
 			return nil, fmt.Errorf("accessory %q needs a PNG filename", item.ID)
 		}
-		stream, err := accessoryAssets.Open("assets/accessories/" + item.Sprite)
-		if err != nil {
-			return nil, fmt.Errorf("open accessory %q: %w", item.ID, err)
-		}
-		item.sprite, err = png.Decode(stream)
-		stream.Close()
-		if err != nil {
-			return nil, fmt.Errorf("decode accessory %q: %w", item.ID, err)
+		if item.sprite == nil {
+			stream, err := accessoryAssets.Open("assets/accessories/" + item.Sprite)
+			if err != nil {
+				return nil, fmt.Errorf("open accessory %q: %w", item.ID, err)
+			}
+			item.sprite, err = png.Decode(stream)
+			stream.Close()
+			if err != nil {
+				return nil, fmt.Errorf("decode accessory %q: %w", item.ID, err)
+			}
 		}
 		pack.Items[i] = item
 		pack.byID[item.ID] = item
@@ -137,10 +164,11 @@ func decodeAccessories(data []byte, character Character) (*accessoryPack, error)
 }
 
 func Accessories(character Character) ([]Accessory, error) {
-	if character != Usagi {
+	load := accessoryLoaders[character]
+	if load == nil {
 		return nil, nil
 	}
-	pack, err := loadUsagiAccessories()
+	pack, err := load()
 	if err != nil {
 		return nil, err
 	}
@@ -152,10 +180,11 @@ func Accessories(character Character) ([]Accessory, error) {
 }
 
 func NormalizeOutfit(character Character, outfit Outfit) Outfit {
-	if character != Usagi {
+	load := accessoryLoaders[character]
+	if load == nil {
 		return Outfit{}
 	}
-	pack, err := loadUsagiAccessories()
+	pack, err := load()
 	if err != nil {
 		return Outfit{}
 	}

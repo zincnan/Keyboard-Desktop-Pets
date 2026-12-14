@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>乌萨奇表情库</title>
+  <title>桌宠表情库</title>
   <style>
     :root {
       color-scheme: light;
@@ -15,6 +15,8 @@
     h1 { margin: 0; font-size: 2rem; }
     header p { color: #675046; }
     section { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px; }
+    section[hidden] { display: none; }
+    select { font: inherit; color: inherit; background: #fffaf2; border: 1px solid #bb9a85; border-radius: 6px; padding: 6px 10px; }
     article { min-width: 0; background: #fffaf2; border: 1px solid #e6d4c4; border-radius: 12px; overflow: hidden; }
     button { font: inherit; cursor: pointer; }
     button:focus-visible { outline: 3px solid #954c32; outline-offset: -4px; }
@@ -33,14 +35,18 @@
 </head>
 <body>
   <header>
-    <h1>乌萨奇表情库</h1>
-    <p>当前支持 {{len .}} 种表情。点击图片查看五官细节。</p>
+    <h1>桌宠表情库</h1>
+    <p>切换角色查看表情，点击图片可放大。</p>
+    <label for="character">角色</label>
+    <select id="character">{{range .}}<option value="{{.Character}}">{{.Character.Name}}</option>{{end}}</select>
   </header>
-  <section aria-label="当前表情">
-    {{range .}}
+  {{range .}}
+  <section aria-label="{{.Character.Name}}的表情" data-character="{{.Character}}"{{if ne .Character "usagi"}} hidden{{end}}>
+    {{$character := .Character}}
+    {{range .Cards}}
     <article>
       <button type="button" class="preview" aria-label="放大{{.Name}}">
-        <img src="{{.Preview}}" alt="乌萨奇的{{.Name}}表情">
+        <img loading="lazy" src="{{.Preview}}" alt="{{$character.Name}}的{{.Name}}表情">
       </button>
       <div class="copy">
         <h2>{{.Name}}</h2>
@@ -51,6 +57,7 @@
     </article>
     {{end}}
   </section>
+  {{end}}
   <dialog aria-labelledby="zoom-title">
     <header>
       <h2 id="zoom-title"></h2>
@@ -59,6 +66,13 @@
     <img alt="">
   </dialog>
   <script>
+    const character = document.querySelector('#character');
+    const sections = document.querySelectorAll('section[data-character]');
+    function showCharacter() {
+      for (const section of sections) section.hidden = section.dataset.character !== character.value;
+    }
+    character.addEventListener('change', showCharacter);
+    showCharacter();
     const dialog = document.querySelector('dialog');
     for (const button of document.querySelectorAll('.preview')) {
       button.addEventListener('click', () => {

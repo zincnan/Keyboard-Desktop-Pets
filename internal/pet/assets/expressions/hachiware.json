@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "character": "hachiware",
+  "expressions": [
+    {
+      "id": "neutral",
+      "name": "常态",
+      "description": "点眉放松，保留小八微张的小嘴。",
+      "usage": "默认表情。",
+      "face": {
+        "mouth_open": 0.56
+      }
+    },
+    {
+      "id": "focused",
+      "name": "专注",
+      "description": "眼睛稍微收窄，小嘴闭合。",
+      "usage": "打字时看向键盘。",
+      "face": {
+        "focus": 0.83
+      }
+    },
+    {
+      "id": "happy",
+      "name": "开心 · 闭嘴笑",
+      "description": "点眉抬起，嘴角往上翘。",
+      "usage": "空闲、招手或继续打字时出现。",
+      "idle_weight": 4,
+      "while_typing": true,
+      "face": {
+        "smile": 0.94
+      }
+    },
+    {
+      "id": "curious",
+      "name": "疑惑",
+      "description": "两侧点眉一高一低，张开一点嘴。",
+      "usage": "被注视或空闲时出现。",
+      "idle_weight": 2,
+      "face": {
+        "doubt": 0.86,
+        "mouth_open": 0.32
+      }
+    },
+    {
+      "id": "content",
+      "name": "满足",
+      "description": "眼睛弯成两道笑弧。",
+      "usage": "吃零食或空闲时出现。",
+      "idle_weight": 2,
+      "face": {
+        "smile": 0.88,
+        "eye_closure": 1
+      }
+    },
+    {
+      "id": "sleepy",
+      "name": "困倦",
+      "description": "眼皮放低，嘴巴轻轻张开。",
+      "usage": "长时间没有操作时出现。",
+      "face": {
+        "eye_closure": 0.55,
+        "mouth_open": 0.2
+      }
+    },
+    {
+      "id": "surprised",
+      "name": "惊讶",
+      "description": "点眉抬高，双眼和嘴形一起变圆。",
+      "usage": "双击或睡醒时短暂出现。",
+      "face": {
+        "surprise": 0.96,
+        "mouth_open": 0.58
+      }
+    },
+    {
+      "id": "dreamy",
+      "name": "发呆",
+      "description": "微张小嘴，表情放松。",
+      "usage": "发呆时视线向上偏移。",
+      "face": {
+        "mouth_open": 0.3,
+        "eye_closure": 0.16
+      }
+    }
+  ]
+}

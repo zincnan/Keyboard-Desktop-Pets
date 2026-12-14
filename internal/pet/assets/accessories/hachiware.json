@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "character": "hachiware",
+  "music_headwear": "headphones",
+  "accessories": [
+    {"id": "beret", "bounds": [552, 220, 548, 145]},
+    {"id": "headphones", "bounds": [523, 221, 604, 272], "behind_until_y": 388},
+    {"id": "yellow-hat", "bounds": [550, 223, 550, 180]},
+    {"id": "mcdonalds-work-cap", "bounds": [550, 203, 550, 172]},
+    {"id": "red-scoop", "bounds": [549, 221, 728, 178]},
+    {"id": "red-conical", "bounds": [548, 214, 554, 200], "behind_below_y": 382},
+    {"id": "nurse-cap", "bounds": [649, 265, 351, 92]},
+    {"id": "hard-hat", "bounds": [550, 207, 550, 177]},
+    {"id": "retro-headphones", "bounds": [472, 214, 711, 279]},
+    {"id": "kaito-top-hat", "bounds": [507, 65, 638, 291], "covers_above_y": 344},
+    {"id": "liberty-crown", "bounds": [451, 77, 750, 321]},
+    {"id": "sunglasses", "bounds": [630, 362, 394, 116]},
+    {"id": "silver-visor", "bounds": [617, 367, 418, 112]},
+    {"id": "plum-shades", "bounds": [620, 371, 414, 103]}
+  ]
+}

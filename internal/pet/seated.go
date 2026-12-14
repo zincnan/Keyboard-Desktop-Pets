@@ -7,8 +7,7 @@ type seatedStyle struct {
 	rest, wave, bite            spot
 	palette                     armPalette
 	eyes                        [2]spot
-	eyeTint                     [2]uint32
-	eyeCover                    spot
+	signal                      spot
 	cheeks                      [3]armCurve
 	icon                        image.Rectangle
 }
@@ -19,6 +18,7 @@ var seatedStyles = map[Character]seatedStyle{
 		rest: spot{1026, 643}, wave: spot{1145, 455}, bite: spot{851, 501},
 		palette: usagiArmPalette,
 		eyes:    [2]spot{{760, 414}, {903, 414}},
+		signal:  spot{1102, 280},
 		cheeks: [3]armCurve{
 			{{570, 463}, {571, 529}, {620, 576}, {690, 600}},
 			{{690, 600}, {780.67, 627.33}, {876.67, 626.67}, {978, 598}},
@@ -30,8 +30,8 @@ var seatedStyles = map[Character]seatedStyle{
 		rightShoulder: spot{642, 567}, leftShoulder: spot{1011, 566},
 		rest: spot{1025, 642}, wave: spot{1145, 448}, bite: spot{842, 494},
 		palette: armPalette{0xfbf4f0, 0x44251e, 0xfffaf6},
-		eyes:    [2]spot{{749, 423}, {904, 423}}, eyeTint: [2]uint32{0xfcf5f2, 0xfcf5f2},
-		eyeCover: spot{34, 34},
+		eyes:    [2]spot{{750, 425}, {904, 425}},
+		signal:  spot{1130, 255},
 		cheeks: [3]armCurve{
 			{{571, 467}, {578, 522}, {595, 559}, {665, 596}},
 			{{665, 596}, {765, 620}, {903, 620}, {995, 596}},
@@ -43,8 +43,8 @@ var seatedStyles = map[Character]seatedStyle{
 		rightShoulder: spot{640, 567}, leftShoulder: spot{1004, 566},
 		rest: spot{1014, 642}, wave: spot{1116, 477}, bite: spot{845, 482},
 		palette: armPalette{0xfcf5f3, 0x44251e, 0xfffaf7},
-		eyes:    [2]spot{{753, 413}, {910, 413}}, eyeTint: [2]uint32{0xfbf5f3, 0xfaf4f2},
-		eyeCover: spot{35, 34},
+		eyes:    [2]spot{{754, 412}, {910, 412}},
+		signal:  spot{1117, 254},
 		cheeks: [3]armCurve{
 			{{574, 465}, {578, 518}, {604, 559}, {665, 596}},
 			{{665, 596}, {764, 622}, {901, 622}, {990, 596}},

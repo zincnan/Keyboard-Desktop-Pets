@@ -64,6 +64,8 @@ const (
 	Yawn
 	Sleeping
 	Waking
+	Daydreaming
+	Stretching
 )
 
 type Pose struct {
@@ -88,6 +90,7 @@ type Model struct {
 	input                                                     inputActivity
 	face                                                      faceAnimation
 	outfit                                                    outfitAnimation
+	idleBreak                                                 idleBreak
 	dragging, paused                                          bool
 }
 
@@ -101,11 +104,18 @@ func New(character Character, now time.Time) *Model {
 		Character: character, started: now, updated: now, lastInput: now,
 		moodSince: now, input: newInputActivity(character),
 	}
-	if character == Usagi {
-		pack, _ := loadUsagiExpressions()
-		m.face = faceAnimation{pack: pack, ambient: neutralExpression, expression: neutralExpression}
-		accessories, _ := loadUsagiAccessories()
-		m.outfit = newOutfitAnimation(accessories, now)
+	if load := expressionLoaders[character]; load != nil {
+		if pack, _ := load(); pack != nil {
+			m.face = newFaceAnimation(pack, character)
+		}
+	}
+	if load := accessoryLoaders[character]; load != nil {
+		if pack, _ := load(); pack != nil {
+			m.outfit = newOutfitAnimation(pack, now)
+		}
+	}
+	if character == Hachiware || character == Chiikawa {
+		m.idleBreak.next = now.Add(randomInterval(10500, 15000))
 	}
 	return m
 }
@@ -129,18 +139,14 @@ func (m *Model) activity(now time.Time) bool {
 	m.lastInput = now
 	if waking {
 		m.React(Waking, now)
-		if m.Character == Usagi {
-			m.face.announce(surpriseSignal, now)
-		}
+		m.face.announce(surpriseSignal, now)
 	}
 	return waking
 }
 
 func (m *Model) DoubleClick(now time.Time) {
 	m.React(Greeting, now)
-	if m.Character == Usagi {
-		m.face.announce(surpriseSignal, now)
-	}
+	m.face.announce(surpriseSignal, now)
 }
 
 func (m *Model) ClearInput() {
@@ -272,10 +278,13 @@ func (m *Model) currentMood(now time.Time) (Mood, float64) {
 func (m *Model) Frame(now time.Time) Pose {
 	step := clamp(now.Sub(m.updated).Seconds(), 0, .08)
 	m.updated = now
-	if m.input.hasHeldInput() {
+	held := m.input.hasHeldInput()
+	if held {
 		m.lastInput = now
 	}
 	mood, progress := m.currentMood(now)
+	mood, progress = m.idleBreak.frame(m.Character, now, mood, progress,
+		held || m.paused || m.outfit.listening(now) || now.Sub(m.lastInput) < 2*time.Second)
 	if mood != m.pose.Mood {
 		m.moodSince = now
 	}
@@ -284,13 +293,13 @@ func (m *Model) Frame(now time.Time) Pose {
 		Time: now.Sub(m.started).Seconds(), MoodElapsed: now.Sub(m.moodSince).Seconds(),
 		Input: m.input.frame(now, step),
 	}
-	if m.Character == Usagi {
+	if m.face.pack != nil {
 		input := m.pose.Input
 		typing := input.LeftHand.Key != NoKey || input.RightHand.Key != NoKey || now.Sub(m.lastKey) < 660*time.Millisecond
 		pointerMoved := now.Sub(m.lastMove) < 1050*time.Millisecond
 		m.pose.face = m.face.frame(now, step, m.pose, typing, pointerMoved)
-		m.pose.Outfit, m.pose.Listening, m.pose.MusicTime = m.outfit.frame(now, mood)
 	}
+	m.pose.Outfit, m.pose.Listening, m.pose.MusicTime = m.outfit.frame(now, mood)
 	return m.pose
 }
 
