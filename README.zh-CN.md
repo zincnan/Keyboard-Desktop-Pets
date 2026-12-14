@@ -24,6 +24,12 @@
 
 <p>Intel 或 AMD 电脑选 x64，Windows on ARM 设备选 ARM64。下载后双击 EXE 即可运行。</p>
 
+<p align="center">
+  <a href="docs/weekly-report.mp4?raw=true"><img src="docs/weekly-report.jpg" width="540" alt="乌萨奇戴上护士帽，小八和吉伊开着救护车来接写错一个字的周报"></a>
+  <br>
+  <a href="docs/weekly-report.mp4?raw=true"><strong>▶ 周报急救记</strong></a> &nbsp;·&nbsp; 36 秒 · 简体中文字幕 · 剧情演示
+</p>
+
 <h2>一起打字，也能喂零食</h2>
 
 <p>桌宠跟着你按完整的 104 键，鼠标也会同步移动、点击和滚动。左手管主键区，右手在鼠标、方向键和小键盘之间切换。忙完一阵没动静，它还会打个哈欠睡过去。输入仅用于本地动画。</p>
@@ -43,9 +49,18 @@
 
 <p>在<strong>缩放 → 自定义缩放</strong>中可输入 25% 到 300% 之间的整数百分比。菜单样式可选暖色、深色或 Windows 系统样式。</p>
 
+<p>右键打开<strong>装扮</strong>，悬停试戴头饰或眼饰，点击后为当前角色保存。</p>
+
 <h2>办公助手</h2>
 
-<p>把文档拖给桌宠，或打开「办公助手 → AI 助手」进行错别字检查和摘要。「办公助手 → PDF 转换」能在本地把 PDF 转成 Word、Excel 或 PNG。还可以合并拆分 PDF、压缩解压 ZIP，在「删除文件（夹）」里将文件和文件夹一起移入回收站。打印为 PDF 需要本机 Microsoft Office，校对和摘要需要配置 OpenAI 或 Anthropic 兼容服务。生成的文件放在原件旁的「乌萨奇事务所」里。<a href="docs/office.md">查看用法和隐私说明</a></p>
+<p>把文件拖给桌宠，或右键打开第一项<strong>办公助手</strong>。想看看小八和吉伊出车？试试让乌萨奇检查周报里的错别字。</p>
+
+<ul>
+  <li><strong>本地工具</strong> · 合并或拆分 PDF，将指定页面转成 Word、Excel 或 PNG，压缩或解压 ZIP，也能把文件和文件夹一起移入回收站。打印为 PDF 需要安装 Microsoft Office。</li>
+  <li><strong>AI 助手</strong> · 配置兼容 OpenAI 或 Anthropic 的服务后，就能检查 DOCX、TXT 和 Markdown 里的错别字或生成摘要。每份文档发送前都会征求同意。只有查错字时，桌宠才会临时戴上护士帽和口罩。</li>
+</ul>
+
+<p>新文件保存在原件旁的 <code>乌萨奇事务所</code> 文件夹里。 <a href="docs/office.md">查看用法和隐私说明</a></p>
 
 <details>
   <summary><strong>自己编译和自动发布</strong></summary>

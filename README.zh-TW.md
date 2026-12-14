@@ -24,6 +24,12 @@
 
 <p>Intel 或 AMD 電腦選 x64，Windows on ARM 裝置選 ARM64。下載後連按兩下 EXE 就能執行。</p>
 
+<p align="center">
+  <a href="docs/weekly-report.mp4?raw=true"><img src="docs/weekly-report.jpg" width="540" alt="烏薩奇戴上護士帽，小八和吉伊開著救護車來接寫錯字的週報"></a>
+  <br>
+  <a href="docs/weekly-report.mp4?raw=true"><strong>▶ 週報急救記</strong></a> &nbsp;·&nbsp; 36 秒 · 簡體中文字幕 · 劇情示範
+</p>
+
 <h2>一起打字，也能餵點心</h2>
 
 <p>桌寵會跟著你按完整的 104 鍵，也會同步滑鼠的移動、點擊和滾輪操作。左手負責主鍵區，右手在滑鼠、方向鍵和數字鍵盤之間切換。閒置一會兒，牠會打個哈欠再睡著。輸入資訊只在裝置上用來呈現動畫。</p>
@@ -43,9 +49,18 @@
 
 <p>在<strong>縮放 → 自訂縮放</strong>中可輸入 25% 到 300% 之間的整數百分比。選單可選暖色、深色或 Windows 系統樣式。</p>
 
+<p>按右鍵開啟<strong>裝扮</strong>，將游標移到頭飾或眼飾上即可試戴，點選後會為目前的角色儲存搭配。</p>
+
 <h2>辦公助手</h2>
 
-<p>拖曳檔案或按右鍵，可使用 AI 校對文件、合併與分割 PDF、在本機將 PDF 轉成 Word、Excel 或 PNG、壓縮與解壓縮 ZIP，或將檔案與資料夾一起移至資源回收筒。列印為 PDF 需要 Microsoft Office，校對和摘要需要 AI 服務。功能對話方塊目前使用簡體中文。</p>
+<p>把檔案拖到桌寵身上，或按右鍵選擇第一項<strong>辦公助手</strong>。想看小八和吉伊出勤？請烏薩奇幫忙檢查週報裡的錯字吧。</p>
+
+<ul>
+  <li><strong>本機工具</strong> · 合併或分割 PDF、將指定頁面轉成 Word、Excel 或 PNG、壓縮或解壓縮 ZIP，也能將檔案與資料夾一併移至資源回收筒。列印為 PDF 需要安裝 Microsoft Office。</li>
+  <li><strong>AI 助手</strong> · 設定相容於 OpenAI 或 Anthropic 的服務後，即可為 DOCX、TXT 和 Markdown 文件檢查錯字或產生摘要。傳送每份文件前都會徵求同意。只有檢查錯字時，桌寵才會暫時戴上護士帽和口罩。</li>
+</ul>
+
+<p>新檔案會存入原檔旁的 <code>乌萨奇事务所</code> 資料夾。辦公助手的對話方塊目前使用簡體中文。 <a href="docs/office.md">使用方式與隱私說明（簡體中文）</a></p>
 
 <details>
   <summary><strong>自行編譯與自動發佈</strong></summary>

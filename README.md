@@ -24,6 +24,12 @@
 
 <p>Choose x64 for an Intel or AMD PC, or ARM64 for a Windows on ARM device. Double-click the downloaded EXE to get started.</p>
 
+<p align="center">
+  <a href="docs/weekly-report.mp4?raw=true"><img src="docs/weekly-report.jpg" width="540" alt="Usagi wears a nurse cap as Hachiware and Chiikawa arrive by ambulance to rescue a weekly report."></a>
+  <br>
+  <a href="docs/weekly-report.mp4?raw=true"><strong>▶ Weekly Report Rescue</strong></a> &nbsp;·&nbsp; 36 seconds · Simplified Chinese captions · Stylized demo
+</p>
+
 <h2>Type together, take a snack break</h2>
 
 <p>Your pet mirrors all 104 keys, along with your mouse movements, clicks, and scrolling. Its left paw handles the main keyboard, and its right paw switches between the mouse, arrow keys, and number pad. Leave it idle for a bit and it yawns, then falls asleep. Input stays on your device and drives the animation.</p>
@@ -43,9 +49,18 @@
 
 <p>Choose <strong>Scale → Custom scale</strong> to enter any whole percentage from 25% to 300%. The menu also offers warm, dark, and Windows system styles.</p>
 
+<p>Right-click your pet and open <strong>Accessories</strong>. Hover to try on a hat or glasses, then click to save the look for that pet.</p>
+
 <h2>Office assistant</h2>
 
-<p>Right-click your pet or drop files onto it to proofread documents with AI, merge or split PDFs, create or extract ZIP files, and send files and folders to the Recycle Bin together. Convert PDF pages to Word, Excel, or PNG locally. Printing Office documents to PDF requires Microsoft Office. Proofreading and summaries require an OpenAI or Anthropic compatible service. New files appear in <code>乌萨奇事务所</code> next to the original. Office dialogs are currently in Simplified Chinese.</p>
+<p>Drop a file onto your pet or right-click and choose <strong>Office assistant</strong>. Ask Usagi to proofread your weekly report and watch Hachiware and Chiikawa pull up in an ambulance.</p>
+
+<ul>
+  <li><strong>Local tools</strong> · Merge or split PDFs, convert pages to Word, Excel, or PNG, create or extract ZIP archives, and move files and folders to the Recycle Bin. Printing to PDF requires Microsoft Office.</li>
+  <li><strong>AI assistant</strong> · Configure an OpenAI-compatible or Anthropic-compatible service to proofread or summarize DOCX, TXT, and Markdown files. The app asks before sending each document. Only proofreading brings out the nurse cap and mask.</li>
+</ul>
+
+<p>New files go into <code>乌萨奇事务所</code> beside the original. Office dialogs are in Simplified Chinese. <a href="docs/office.md">Office guide and privacy notes (Chinese)</a></p>
 
 <details>
   <summary><strong>Build from source and publish releases</strong></summary>

@@ -24,6 +24,12 @@
 
 <p>Intel 또는 AMD PC는 x64, Windows on ARM 기기는 ARM64를 선택하세요. 내려받은 EXE를 더블 클릭하면 바로 실행됩니다.</p>
 
+<p align="center">
+  <a href="docs/weekly-report.mp4?raw=true"><img src="docs/weekly-report.jpg" width="540" alt="간호사 모자를 쓴 우사기와 주간 보고서를 데리러 구급차를 타고 온 하치와레와 치이카와"></a>
+  <br>
+  <a href="docs/weekly-report.mp4?raw=true"><strong>▶ 주간 보고서 구출 작전</strong></a> &nbsp;·&nbsp; 36초 · 중국어 간체 자막 · 연출된 시연 영상
+</p>
+
 <h2>같이 타이핑하고, 가끔은 간식도</h2>
 
 <p>104개 키 모두에 반응하고 마우스 움직임, 클릭, 스크롤도 따라 해요. 왼손은 키보드의 주 키 영역을 맡고, 오른손은 마우스와 방향키, 숫자 키패드 사이를 오가요. 한동안 입력이 없으면 하품을 하다가 잠들어요. 입력 정보는 기기 안에서 애니메이션을 움직이는 데 쓰여요.</p>
@@ -43,9 +49,18 @@
 
 <p><strong>크기 → 크기 직접 입력</strong>에서 25%부터 300%까지 정수로 입력할 수 있어요. 메뉴 스타일은 따뜻한 색상, 어두운 색상, Windows 기본 스타일 중에서 고를 수 있습니다.</p>
 
+<p>펫을 우클릭해 <strong>꾸미기</strong>를 열어 보세요. 모자나 안경에 마우스를 올리면 미리 볼 수 있고, 클릭하면 캐릭터별로 저장돼요.</p>
+
 <h2>사무 도우미</h2>
 
-<p>파일을 끌어 놓거나 우클릭하면 AI 문서 교정, PDF 병합과 분할, PDF를 Word·Excel·PNG로 변환, ZIP 압축과 해제, 파일과 폴더를 함께 휴지통으로 이동할 수 있습니다. PDF로 인쇄하려면 Microsoft Office가, 교정과 요약에는 AI 서비스가 필요합니다. 대화 상자는 현재 중국어 간체로 표시됩니다.</p>
+<p>펫 위에 파일을 끌어다 놓거나 우클릭한 뒤 맨 위의 <strong>사무 도우미</strong>를 선택하세요. 우사기에게 주간 보고서의 오타를 찾아 달라고 하면 하치와레와 치이카와가 구급차를 타고 달려와요.</p>
+
+<ul>
+  <li><strong>PC에서 바로 처리</strong> · PDF를 합치거나 나누고 원하는 페이지를 Word, Excel, PNG로 변환할 수 있어요. ZIP 압축과 해제, 파일과 폴더를 한꺼번에 휴지통으로 보내는 기능도 있어요. PDF로 인쇄하려면 Microsoft Office가 필요해요.</li>
+  <li><strong>AI 도우미</strong> · OpenAI 또는 Anthropic 호환 서비스를 설정하면 DOCX, TXT, Markdown 문서의 오타를 검사하거나 내용을 요약할 수 있어요. 문서를 보낼 때마다 동의를 구해요. 간호사 모자와 마스크는 오타를 검사할 때만 착용해요.</li>
+</ul>
+
+<p>새 파일은 원본 옆의 <code>乌萨奇事务所</code> 폴더에 저장돼요. 사무 도우미 대화 상자는 현재 중국어 간체로 표시돼요. <a href="docs/office.md">사용법 및 개인정보 안내(중국어 간체)</a></p>
 
 <details>
   <summary><strong>직접 빌드 및 자동 릴리스</strong></summary>
