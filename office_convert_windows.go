@@ -11,17 +11,23 @@ import (
 
 func (a *application) convertDialog(task *office.Task) bool {
 	path := task.Files[0]
+	ai := task.Action.AIConversion()
 	isPNG := task.Action == office.PDFPNG
 	bottom := uint16(145)
+	if ai {
+		bottom += 48
+	}
 	if isPNG {
 		bottom += 27
 	}
 	f := newForm(officeLabels[a.preferences.Language].actions[task.Action], panelWidth, bottom+31)
 	f.line(30, gutter, 6, innerWidth, compactName(filepath.Base(path), 48))
 	hint := map[office.Action]string{
-		office.PDFWord:  "文字可编辑，扫描页保留为图片。复杂版式可能需要调整。",
-		office.PDFExcel: "每页一个工作表，按文字位置分列。扫描件请先识别文字。",
-		office.PDFPNG:   "每页一张 PNG 图片。多页会存入同一个文件夹，按原页码命名。",
+		office.PDFWordAI:  "按原页尺寸重建可编辑的标题、段落和表格。请核对识别结果。",
+		office.PDFExcelAI: "每页一个可编辑工作表，另附原页供核对。请复核金额与编号。",
+		office.PDFWord:    "文字可编辑，扫描页保留为图片。复杂版式可能需要调整。",
+		office.PDFExcel:   "每页一个工作表，按文字位置分列。扫描件请先识别文字。",
+		office.PDFPNG:     "每页一张 PNG 图片。多页会存入同一个文件夹，按原页码命名。",
 	}[task.Action]
 	f.line(0xffff, gutter, 25, innerWidth, hint)
 	f.field(14, 49, "转换页码", "", 0)
@@ -33,7 +39,25 @@ func (a *application) convertDialog(task *office.Task) bool {
 			f.button(uint16(i), fieldX+uint16(i-11)*101, 91, 95, modes[i])
 		}
 	}
-	f.field(16, bottom-54, "输出名称", strings.TrimSuffix(filepath.Base(path), filepath.Ext(path)), 0)
+	name := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
+	if ai {
+		name += "-AI"
+		modes = map[uintptr]string{17: "图文识别 · 推荐", 18: "仅文字"}
+		f.line(0xffff, gutter, 91, 52, "识别方式")
+		f.button(17, fieldX, 91, 146, modes[17])
+		f.button(18, 220, 91, 146, modes[18])
+		f.line(34, fieldX, 111, fieldWidth, "")
+	}
+	choose := func(id uintptr) {
+		task.TextOnly = id == 18
+		f.selectMode(id, modes)
+		tip := "需要支持图片的模型。按页发送图片和文字，支持扫描件。"
+		if task.TextOnly {
+			tip = "仅发送文字和坐标，适合纯文本模型。扫描件请选择图文识别。"
+		}
+		f.set(34, tip)
+	}
+	f.field(16, bottom-54, "输出名称", name, 0)
 	f.line(0xffff, gutter, bottom-31, 52, "保存位置")
 	f.line(0xffff, fieldX, bottom-31, fieldWidth, compactName(office.OutputDir(path), 42))
 	f.line(33, gutter, bottom, 198, "")
@@ -69,6 +93,9 @@ func (a *application) convertDialog(task *office.Task) bool {
 	ready := make(chan int, 1)
 	f.init = func() {
 		f.cue(14, "全部页面")
+		if ai {
+			choose(17)
+		}
 		if isPNG {
 			task.DPI = 150
 			f.selectMode(12, modes)
@@ -90,6 +117,8 @@ func (a *application) convertDialog(task *office.Task) bool {
 	}
 	f.command = func(id, event uintptr) bool {
 		switch id {
+		case 17, 18:
+			choose(id)
 		case 11, 12, 13:
 			task.DPI = [...]int{96, 150, 300}[id-11]
 			f.selectMode(id, modes)

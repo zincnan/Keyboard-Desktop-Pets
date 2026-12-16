@@ -26,8 +26,13 @@ const (
 	PDFWord
 	PDFExcel
 	PDFPNG
+	PDFWordAI
+	PDFExcelAI
 	Count
 )
+
+func (a Action) AIConversion() bool { return a == PDFWordAI || a == PDFExcelAI }
+func (a Action) NeedsAI() bool      { return a == Check || a == Summary || a.AIConversion() }
 
 func (a Action) Filter() string {
 	switch a {
@@ -35,7 +40,7 @@ func (a Action) Filter() string {
 		return "*.docx;*.txt;*.md"
 	case Print:
 		return "*.docx;*.xlsx;*.pptx"
-	case Merge, Split, PDFWord, PDFExcel, PDFPNG:
+	case Merge, Split, PDFWord, PDFExcel, PDFPNG, PDFWordAI, PDFExcelAI:
 		return "*.pdf"
 	case Extract:
 		return "*.zip"
@@ -63,6 +68,7 @@ type Task struct {
 	Files      []string
 	Span       int
 	DPI        int
+	TextOnly   bool
 	AI         *Service
 	Export     func(context.Context, string, string) error
 	Recycle    func(context.Context, []string) error
@@ -120,7 +126,15 @@ func (t Task) Run(ctx context.Context, progress Progress) (res Result, err error
 		res.Path, err = produce(ctx, stem+"-解压", true, func(dest string) error { return extract(ctx, path, dest, progress) })
 	case Merge, Split:
 		return t.pdf(ctx, progress)
-	case PDFWord, PDFExcel, PDFPNG:
+	case PDFWord, PDFExcel, PDFPNG, PDFWordAI, PDFExcelAI:
+		if t.Action.AIConversion() {
+			if t.AI == nil {
+				return res, errors.New("请先配置 AI 服务")
+			}
+			if err = t.AI.Validate(); err != nil {
+				return res, err
+			}
+		}
 		return t.convertPDF(ctx, progress)
 
 	}

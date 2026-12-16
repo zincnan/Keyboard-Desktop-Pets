@@ -118,9 +118,9 @@ func (t Task) convertPDF(ctx context.Context, progress Progress) (Result, error)
 		var out pageOutput
 		var err error
 		switch t.Action {
-		case PDFWord:
+		case PDFWord, PDFWordAI:
 			out, err = newWord(staged)
-		case PDFExcel:
+		case PDFExcel, PDFExcelAI:
 			out = newWorkbook(staged)
 		case PDFPNG:
 			if t.DPI == 0 {
@@ -134,12 +134,19 @@ func (t Task) convertPDF(ctx context.Context, progress Progress) (Result, error)
 		if err != nil {
 			return err
 		}
+		if t.Action.AIConversion() {
+			out = &aiOutput{out, ctx, t.AI, t.TextOnly}
+		}
 		defer out.close()
 		for i, n := range pages {
 			if err := ctx.Err(); err != nil {
 				return err
 			}
-			progress(fmt.Sprintf("正在转换 %d / %d 页", i+1, len(pages)))
+			if t.Action.AIConversion() {
+				progress(fmt.Sprintf("AI 识别第 %d 页 · %d / %d", n, i+1, len(pages)))
+			} else {
+				progress(fmt.Sprintf("正在转换 %d / %d 页", i+1, len(pages)))
+			}
 			if err := ctx.Err(); err != nil {
 				return err
 			}
@@ -173,7 +180,7 @@ type pageOutput interface {
 }
 
 func (t Task) ConversionName() (string, error) {
-	ext := map[Action]string{PDFWord: ".docx", PDFExcel: ".xlsx", PDFPNG: ".png"}[t.Action]
+	ext := map[Action]string{PDFWord: ".docx", PDFExcel: ".xlsx", PDFWordAI: ".docx", PDFExcelAI: ".xlsx", PDFPNG: ".png"}[t.Action]
 	name := strings.TrimSpace(t.OutputName)
 	if strings.EqualFold(filepath.Ext(name), ext) {
 		name = strings.TrimSuffix(name, filepath.Ext(name))

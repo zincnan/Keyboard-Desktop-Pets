@@ -58,6 +58,7 @@
 <ul>
   <li><strong>本地工具</strong> · 合并或拆分 PDF，将指定页面转成 Word、Excel 或 PNG，压缩或解压 ZIP，也能把文件和文件夹一起移入回收站。打印为 PDF 需要安装 Microsoft Office。</li>
   <li><strong>AI 助手</strong> · 配置兼容 OpenAI 或 Anthropic 的服务后，就能检查 DOCX、TXT 和 Markdown 里的错别字或生成摘要。每份文档发送前都会征求同意。只有查错字时，桌宠才会临时戴上护士帽和口罩。</li>
+  <li><strong>AI 转换 PDF</strong> · 选择页码，重建可编辑的 Word 文档或 Excel 表格。可只发送文字及位置，扫描件可用支持图片的模型识别。请对照原件核对结果。</li>
 </ul>
 
 <p>新文件保存在原件旁的 <code>乌萨奇事务所</code> 文件夹里。 <a href="docs/office.md">查看用法和隐私说明</a></p>

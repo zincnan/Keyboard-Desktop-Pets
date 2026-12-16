@@ -9,10 +9,11 @@ import (
 )
 
 type Issue struct {
-	From, To, Reason string
-	Line, Column     int
-	Context          string
-	start, end       int
+	From, To, Reason    string
+	Line, Column        int
+	Page, Paragraph     int
+	Context, Suggestion string
+	start, end          int
 }
 type Report struct {
 	doc    *document
@@ -51,6 +52,12 @@ func (r *Report) finish() {
 			}
 		}
 
+		// Prefer paragraph locations when Word's cached count reveals missing breaks.
+		if (len(r.doc.pages) > 0 || r.doc.pageCount == 1) && (r.doc.pageCount <= 0 || r.doc.pageCount == len(r.doc.pages)+1) {
+			x.Page = 1 + sort.SearchInts(r.doc.pages, x.start+1)
+		} else if len(r.doc.paragraphs) > 0 {
+			x.Paragraph = sort.SearchInts(r.doc.paragraphs, x.start+1)
+		}
 		x.Line = line
 		x.Column = column
 		column += utf8.RuneCountInString(x.From)
@@ -63,7 +70,14 @@ func (r *Report) finish() {
 			_, n := utf8.DecodeRuneInString(s[b:])
 			b += n
 		}
-		x.Context = s[a:x.start] + "【" + x.From + "】" + s[x.end:b]
+		left, before, after, right := difference(x.From, x.To)
+		prefix, suffix := s[a:x.start]+string(left), string(right)+strings.TrimRight(s[x.end:b], "\r")
+		if len(before) == 0 || len(after) == 0 {
+			prefix, suffix = s[a:x.start], strings.TrimRight(s[x.end:b], "\r")
+			before, after = []rune(x.From), []rune(x.To)
+		}
+		x.Context = prefix + "【" + string(before) + "】" + suffix
+		x.Suggestion = prefix + "【" + string(after) + "】" + suffix
 		last = x.end
 		out = append(out, x)
 	}

@@ -56,14 +56,20 @@ func (w *workbook) set(sheet, addr, s string) error {
 	return w.file.SetCellStr(sheet, addr, s)
 }
 
-func (w *workbook) writePage(c *conversion, n int) error {
-	sheet := fmt.Sprintf("第%d页", n)
+func (w *workbook) addSheet(sheet string) error {
 	if !w.started {
 		if err := w.file.SetSheetName("Sheet1", sheet); err != nil {
 			return err
 		}
 		w.started = true
 	} else if _, err := w.file.NewSheet(sheet); err != nil {
+		return err
+	}
+	return nil
+}
+func (w *workbook) writePage(c *conversion, n int) error {
+	sheet := fmt.Sprintf("第%d页", n)
+	if err := w.addSheet(sheet); err != nil {
 		return err
 	}
 	lines, err := c.lines()

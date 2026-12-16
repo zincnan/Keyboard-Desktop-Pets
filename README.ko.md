@@ -58,6 +58,7 @@
 <ul>
   <li><strong>PC에서 바로 처리</strong> · PDF를 합치거나 나누고 원하는 페이지를 Word, Excel, PNG로 변환할 수 있어요. ZIP 압축과 해제, 파일과 폴더를 한꺼번에 휴지통으로 보내는 기능도 있어요. PDF로 인쇄하려면 Microsoft Office가 필요해요.</li>
   <li><strong>AI 도우미</strong> · OpenAI 또는 Anthropic 호환 서비스를 설정하면 DOCX, TXT, Markdown 문서의 오타를 검사하거나 내용을 요약할 수 있어요. 문서를 보낼 때마다 동의를 구해요. 간호사 모자와 마스크는 오타를 검사할 때만 착용해요.</li>
+  <li><strong>AI PDF 변환</strong> · 원하는 페이지를 편집 가능한 Word 문서나 Excel 표로 변환해요. 텍스트와 위치 정보만 보내거나 스캔한 페이지 이미지를 비전 모델에 보낼 수 있어요. 결과는 원본과 비교해 주세요.</li>
 </ul>
 
 <p>새 파일은 원본 옆의 <code>乌萨奇事务所</code> 폴더에 저장돼요. 사무 도우미 대화 상자는 현재 중국어 간체로 표시돼요. <a href="docs/office.md">사용법 및 개인정보 안내(중국어 간체)</a></p>

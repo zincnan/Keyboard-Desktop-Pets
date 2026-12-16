@@ -18,10 +18,12 @@ type piece struct {
 	text        string
 }
 type document struct {
-	path, text string
-	body       []byte
-	pieces     []piece
-	archive    *zip.Reader
+	path, text        string
+	body              []byte
+	pieces            []piece
+	pages, paragraphs []int
+	pageCount         int
+	archive           *zip.Reader
 }
 
 func readDocument(path string) (*document, error) {
@@ -49,6 +51,16 @@ func readDocument(path string) (*document, error) {
 			return nil, e
 		}
 		for _, file := range d.archive.File {
+			if file.Name == "docProps/app.xml" && file.UncompressedSize64 <= 1<<20 {
+				// A single-page file typically has no rendered page breaks.
+				if in, err := file.Open(); err == nil {
+					var meta struct{ Pages int }
+					if xml.NewDecoder(in).Decode(&meta) == nil {
+						d.pageCount = meta.Pages
+					}
+					in.Close()
+				}
+			}
 			if file.Name != "word/document.xml" {
 				continue
 			}
@@ -83,7 +95,27 @@ func readDocument(path string) (*document, error) {
 func (d *document) parseWord() error {
 	dec := xml.NewDecoder(bytes.NewReader(d.body))
 	var text strings.Builder
-	var inText bool
+	var inText, inParagraph, section bool
+	// A manual break can be immediately followed by Word's rendered break
+	// marker. Count it once, even when split across differently styled runs.
+	lastBreak := ""
+	pageBreak := func(kind string) {
+		if lastBreak != "" && lastBreak != kind && (kind == "rendered" || lastBreak == "rendered") {
+			lastBreak = kind
+			return
+		}
+		if kind == "rendered" && lastBreak == kind {
+			return
+		}
+		if kind == "before" && text.Len() == 0 {
+			return
+		}
+		if text.Len() > 0 {
+			text.WriteByte('\n')
+		}
+		d.pages = append(d.pages, text.Len())
+		lastBreak = kind
+	}
 	for {
 		start := int(dec.InputOffset())
 		tok, e := dec.Token()
@@ -101,21 +133,68 @@ func (d *document) parseWord() error {
 			switch v.Name.Local {
 			case "t":
 				inText = true
-			case "tab", "br", "cr":
+			case "lastRenderedPageBreak":
+				pageBreak("rendered")
+			case "pageBreakBefore":
+				enabled := true
+				for _, a := range v.Attr {
+					if a.Name.Local == "val" && (a.Value == "0" || a.Value == "false" || a.Value == "off") {
+						enabled = false
+					}
+				}
+				if enabled {
+					pageBreak("before")
+				}
+			case "br":
+				manual := false
+				for _, a := range v.Attr {
+					if a.Name.Local == "type" && a.Value == "page" {
+						manual = true
+					}
+				}
+				if manual {
+					pageBreak("manual")
+				} else {
+					text.WriteByte('\n')
+				}
+			case "tab", "cr":
 				text.WriteByte('\n')
+			case "sectPr":
+				section = inParagraph
+			case "type":
+				if section {
+					for _, a := range v.Attr {
+						if a.Name.Local == "val" && a.Value != "nextPage" {
+							section = false
+						}
+					}
+				}
 			case "p":
+				inParagraph = true
+				d.paragraphs = append(d.paragraphs, text.Len())
 				if text.Len() > 0 {
 					text.WriteByte('\n')
 				}
 			}
 		case xml.CharData:
 			if inText {
+				if len(v) > 0 {
+					lastBreak = ""
+				}
 				d.pieces = append(d.pieces, piece{text.Len(), start, int(dec.InputOffset()), string(v)})
 				text.Write(v)
 			}
 		case xml.EndElement:
-			if v.Name.Local == "t" {
+			switch v.Name.Local {
+			case "t":
 				inText = false
+			case "p":
+				inParagraph = false
+			case "sectPr":
+				if section {
+					pageBreak("section")
+				}
+				section = false
 			}
 		}
 	}

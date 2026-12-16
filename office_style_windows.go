@@ -13,7 +13,7 @@ type formTheme struct {
 	palette                                             menuPalette
 	paper, field, action, muted, fill, border, disabled uintptr
 	fieldRGB                                            uint32
-	active                                              uintptr
+	active                                              map[uintptr]bool
 }
 
 func (f *form) style(style menuStyle) {
@@ -72,7 +72,7 @@ func (f *form) paintButton(info *menuDrawInfo) uintptr {
 	}
 	t := f.theme
 	text, brush := t.palette.text, t.muted
-	if uint16(info.Control) == f.primary || t.active == uintptr(info.Control) {
+	if uint16(info.Control) == f.primary || t.active[uintptr(info.Control)] {
 		text, brush = t.palette.background, t.action
 	}
 	if info.State&1 != 0 {
@@ -111,7 +111,12 @@ func (f *form) cue(id uintptr, hint string) {
 }
 func (f *form) selectMode(id uintptr, labels map[uintptr]string) {
 	if f.theme != nil {
-		f.theme.active = id
+		if f.theme.active == nil {
+			f.theme.active = make(map[uintptr]bool)
+		}
+		for k := range labels {
+			f.theme.active[k] = k == id
+		}
 	}
 	for k, s := range labels {
 		if k == id && f.theme == nil {

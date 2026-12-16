@@ -71,34 +71,34 @@ func TestReview(t *testing.T) {
 	dir := t.TempDir()
 	src := "再接再励。\r\n我们们的的计划,继续（执行】。特殊名词。"
 	path := file(t, filepath.Join(dir, "计划.TXT"), src)
-	task := Task{Action: Check, Files: []string{path}, AI: mockReview(t, `[{"from":"再接再励","to":"再接再厉"},{"from":"我们们","to":"我们"},{"from":",","to":"，"},{"from":"】","to":"）"},{"from":"特殊名词","to":"新名字"}]`)}
+	task := Task{Action: Check, Files: []string{path}, AI: mockReview(t, `[{"from":"再接再励","to":"再接再厉","kind":"错字","confidence":"high"},{"from":"我们们","to":"我们","kind":"重字","confidence":"high"},{"from":",","to":"，","kind":"错字","confidence":"high"},{"from":"】","to":"）","kind":"错字","confidence":"high"},{"from":"特殊名词","to":"新名字","kind":"错字","confidence":"high"}]`)}
 	r := run(t, task).Report
 	var changes []string
 	for _, x := range r.Issues {
 		changes = append(changes, x.To)
 	}
-	if !reflect.DeepEqual(changes, []string{"再接再厉", "我们", "，", "）", "新名字"}) {
+	if !reflect.DeepEqual(changes, []string{"再接再厉", "我们"}) {
 		t.Fatal(r.Issues)
 	}
-	if r.Issues[2].Column != 8 || r.Issues[2].Line != 2 {
-		t.Fatal(r.Issues[2])
+	if r.Issues[1].Column != 1 || r.Issues[1].Location() != "第 2 行" {
+		t.Fatal(r.Issues[1])
 	}
 	if e := os.Mkdir(OutputDir(path), 0700); e != nil {
 		t.Fatal(e)
 	}
 	old := file(t, filepath.Join(OutputDir(path), "计划-校对.TXT"), "保留")
-	copy, e := r.Save(t.Context(), []bool{true, false, true, true, true})
+	copy, e := r.Save(t.Context(), []bool{true, false})
 	if e != nil {
 		t.Fatal(e)
 	}
-	if filepath.Dir(copy) != OutputDir(path) || data(t, path) != src || data(t, old) != "保留" || data(t, copy) != "再接再厉。\r\n我们们的的计划，继续（执行）。新名字。" {
+	if filepath.Dir(copy) != OutputDir(path) || data(t, path) != src || data(t, old) != "保留" || data(t, copy) != "再接再厉。\r\n我们们的的计划,继续（执行】。特殊名词。" {
 		t.Fatal(data(t, copy))
 	}
 }
 func TestDocxRunBoundaries(t *testing.T) {
 	text := `<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>前言 &amp; 再接</w:t></w:r><w:r><w:rPr><w:b/></w:rPr><w:t>再励！我们们</w:t></w:r></w:p><w:p><w:r><w:t>结尾</w:t></w:r></w:p></w:body></w:document>`
 	path := archive(t, filepath.Join(t.TempDir(), "测试.docx"), map[string]string{"word/document.xml": text, "word/media/logo.png": "unrelated"})
-	r := run(t, Task{Files: []string{path}, AI: mockReview(t, `[{"from":"再接再励","to":"再接再厉"},{"from":"我们们","to":"我们"}]`)}).Report
+	r := run(t, Task{Files: []string{path}, AI: mockReview(t, `[{"from":"再接再励","to":"再接再厉","kind":"错字","confidence":"high"},{"from":"我们们","to":"我们","kind":"重字","confidence":"high"}]`)}).Report
 	if len(r.Issues) != 2 {
 		t.Fatal(r.Issues)
 	}
@@ -117,7 +117,7 @@ func TestDocxRunBoundaries(t *testing.T) {
 
 func TestService(t *testing.T) {
 	path := file(t, filepath.Join(t.TempDir(), "memo.md"), "再接再励。会议要点")
-	const answer = `[{"from":"会议要点","to":"会议重点","reason":"建议"},{"from":"不存在","to":"忽略"}]`
+	const answer = `[{"from":"再接再励","to":"再接再厉","kind":"错字","confidence":"high"},{"from":"会议要点","to":"会议重点","reason":"建议"},{"from":"不存在","to":"忽略"}]`
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.Header.Get("Authorization") != "Bearer testing" {
 			t.Error("missing test token")
@@ -136,7 +136,7 @@ func TestService(t *testing.T) {
 
 	task := Task{Files: []string{path}, AI: &Service{Endpoint: server.URL, Model: "local", Key: "testing"}}
 	r := run(t, task).Report
-	if len(r.Issues) != 1 || r.Issues[0].To != "会议重点" {
+	if len(r.Issues) != 1 || r.Issues[0].To != "再接再厉" {
 		t.Fatal(r)
 	}
 	task.AI.Endpoint = server.URL + "/error"

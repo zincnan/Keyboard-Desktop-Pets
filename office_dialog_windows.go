@@ -92,8 +92,11 @@ var formCallback = windows.NewCallback(func(w uintptr, msg uint32, wp, lp uintpt
 
 func newForm(title string, w, h uint16) *form {
 	b := []uint16{0, 0, 0, 0, 0, 0, 0, w, h, 0, 0}
-	putDialogDword(b, 0, wsPopup|0x00c808c0)
-	putDialogDword(b, 2, exTopmost)
+	// Owned popups need their own taskbar button to restore after minimizing.
+	const wsMinimizeBox = 0x20000
+	const exAppWindow = 0x40000
+	putDialogDword(b, 0, wsPopup|0x00c808c0|wsMinimizeBox)
+	putDialogDword(b, 2, exTopmost|exAppWindow)
 	b = dialogString(b, title)
 	return &form{primary: 1, data: dialogString(append(b, 9), "Segoe UI")}
 }
@@ -173,6 +176,7 @@ type officeSettings struct {
 	Model        string          `json:"model,omitempty"`
 	Secret       []byte          `json:"protected_token,omitempty"`
 	Protocol     office.Protocol `json:"protocol,omitempty"`
+	ExactURL     bool            `json:"exact_url,omitempty"`
 	NoStory      bool            `json:"skip_animation,omitempty"`
 }
 
@@ -199,15 +203,15 @@ func (a *application) review(r *office.Report, files []string) {
 		a.notice(r.Mode + "\n未发现疑似错别字。")
 		return
 	}
-	f := newForm("校对报告 · "+r.Mode, panelWidth, 221)
-	f.line(0xffff, gutter, 7, innerWidth, fmt.Sprintf("发现 %d 处疑似问题。双击一项可采用或忽略，仅保存已勾选的修改。", len(r.Issues)))
-	f.add(0x83, 10, gutter, 29, innerWidth, 72, 0x210101, 0x200, "")
-	f.edit(11, gutter, 106, innerWidth, 47, "", 0x200844)
-	f.button(12, gutter, 160, 114, "采用 / 忽略")
-	f.button(13, 132, 160, 114, "全部采用")
-	f.button(14, 252, 160, 114, "全部忽略")
-	f.line(30, gutter, 190, 198, "副本保存到「乌萨奇事务所」")
-	f.footer(190, "另存校对副本", "关闭")
+	f := newForm("校对报告 · "+r.Mode, panelWidth, 271)
+	f.line(0xffff, gutter, 7, innerWidth, fmt.Sprintf("共 %d 处疑似错字，选中查看详情，双击采用或忽略。", len(r.Issues)))
+	f.add(0x83, 10, gutter, 29, innerWidth, 90, 0x210101, 0x200, "")
+	f.edit(11, gutter, 125, innerWidth, 78, "", 0x200844)
+	f.button(12, gutter, 210, 114, "采用 / 忽略")
+	f.button(13, 132, 210, 114, "全部采用")
+	f.button(14, 252, 210, 114, "全部忽略")
+	f.line(30, gutter, 240, 198, "副本保存到「乌萨奇事务所」")
+	f.footer(240, "另存校对副本", "关闭")
 	checks := make([]bool, len(r.Issues))
 	refresh := func(n int) {
 		f.send(10, 0x184, 0, 0)
@@ -218,24 +222,23 @@ func (a *application) review(r *office.Report, files []string) {
 				mark = "☑"
 				anySelected = true
 			}
-			row := fmt.Sprintf("%s  第 %d 行 · 第 %d 字     %s  →  %s", mark, x.Line, x.Column, x.From, x.To)
-			sendDlgItem.Call(f.hwnd, 10, 0x180, 0, uintptr(unsafe.Pointer(wide(row))))
+			f.addRow(10, mark+"  "+x.Location()+"     "+x.Change())
 		}
 		f.enable(1, anySelected)
 		f.send(10, 0x186, uintptr(n), 0)
 		x := r.Issues[n]
-		f.set(11, crlf(x.Reason+"\n"+x.Context))
+		f.set(11, crlf(x.Details()))
 	}
 	f.init = func() { refresh(0) }
 	f.command = func(id, event uintptr) bool {
 		i := f.send(10, 0x188, 0, 0)
 		if i < 0 || i >= len(checks) {
-			return false
+			return true
 		}
 		switch id {
 		case 10:
 			x := r.Issues[i]
-			f.set(11, crlf(x.Reason+"\n"+x.Context))
+			f.set(11, crlf(x.Details()))
 			if event != 2 {
 				return true
 			}

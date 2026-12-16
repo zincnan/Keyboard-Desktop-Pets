@@ -58,6 +58,7 @@
 <ul>
   <li><strong>Local tools</strong> · Merge or split PDFs, convert pages to Word, Excel, or PNG, create or extract ZIP archives, and move files and folders to the Recycle Bin. Printing to PDF requires Microsoft Office.</li>
   <li><strong>AI assistant</strong> · Configure an OpenAI-compatible or Anthropic-compatible service to proofread or summarize DOCX, TXT, and Markdown files. The app asks before sending each document. Only proofreading brings out the nurse cap and mask.</li>
+  <li><strong>AI PDF conversion</strong> · Rebuild editable Word documents or Excel tables from selected pages. Choose text only, or send page images to a vision model for scans. Check the result against the original.</li>
 </ul>
 
 <p>New files go into <code>乌萨奇事务所</code> beside the original. Office dialogs are in Simplified Chinese. <a href="docs/office.md">Office guide and privacy notes (Chinese)</a></p>

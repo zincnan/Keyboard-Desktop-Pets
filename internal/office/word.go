@@ -24,10 +24,12 @@ const (
 )
 
 type wordOutput struct {
-	file       *os.File
-	archive    *zip.Writer
-	body, rels strings.Builder
-	images     int
+	file                        *os.File
+	archive                     *zip.Writer
+	body, rels                  strings.Builder
+	images                      int
+	section                     string
+	contentWidth, contentHeight float64
 }
 
 func newWord(dest string) (pageOutput, error) {
@@ -43,10 +45,14 @@ func (w *wordOutput) close() {
 	}
 }
 func (w *wordOutput) save() error {
+	end := docEnd
+	if w.section != "" {
+		end = w.section + "</w:body></w:document>"
+	}
 	parts := []struct{ name, xml string }{
 		{"[Content_Types].xml", docTypes},
 		{"_rels/.rels", relations + `<Relationship Id="rId1" Type="` + relType + `/officeDocument" Target="word/document.xml"/></Relationships>`},
-		{"word/document.xml", docStart + w.body.String() + docEnd},
+		{"word/document.xml", docStart + w.body.String() + end},
 		{"word/_rels/document.xml.rels", relations + w.rels.String() + "</Relationships>"},
 	}
 	for _, part := range parts {
@@ -81,7 +87,11 @@ func (w *wordOutput) picture(c *conversion, crop *requests.RenderPageCrop) error
 	if crop != nil {
 		width, height = crop.Width, crop.Height
 	}
-	scale := math.Min(1, math.Min(518/width, 742/height)) * 12700
+	maxWidth, maxHeight := 518.0, 742.0
+	if w.contentWidth > 0 {
+		maxWidth, maxHeight = w.contentWidth, w.contentHeight
+	}
+	scale := math.Min(1, math.Min(maxWidth/width, maxHeight/height)) * 12700
 	x, y := int(width*scale), int(height*scale)
 	fmt.Fprintf(&w.rels, `<Relationship Id="rId%d" Type="%s/image" Target="%s"/>`, id, relType, name)
 	fmt.Fprintf(&w.body, `<w:p><w:r><w:drawing><wp:inline><wp:extent cx="%[2]d" cy="%[3]d"/><wp:docPr id="%[1]d" name="Image %[1]d"/><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="%[1]d" name="image%[1]d.png"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="rId%[1]d"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="%[2]d" cy="%[3]d"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`, id, x, y)
@@ -101,37 +111,10 @@ func (w *wordOutput) writePage(c *conversion, n int) error {
 	}
 	// Flow text as editable paragraphs. Retain inline raster illustrations, but
 	// don't duplicate a full-page scan that already has a searchable text layer.
-	count, err := c.engine.FPDFPage_CountObjects(&requests.FPDFPage_CountObjects{Page: c.page})
+	images, err := c.illustrations()
 	if err != nil {
 		return err
 	}
-	var images []requests.RenderPageCrop
-	for i := 0; i < count.Count; i++ {
-		obj, err := c.engine.FPDFPage_GetObject(&requests.FPDFPage_GetObject{Page: c.page, Index: i})
-		if err != nil {
-			return err
-		}
-		kind, err := c.engine.FPDFPageObj_GetType(&requests.FPDFPageObj_GetType{PageObject: obj.PageObject})
-		if err != nil {
-			return err
-		}
-		if kind.Type != enums.FPDF_PAGEOBJ_IMAGE {
-			continue
-		}
-		b, err := c.engine.FPDFPageObj_GetBounds(&requests.FPDFPageObj_GetBounds{PageObject: obj.PageObject})
-		if err != nil {
-			return err
-		}
-		x := math.Max(0, float64(b.Left))
-		y := math.Max(0, c.height-float64(b.Top))
-		width := math.Min(c.width, float64(b.Right)) - x
-		height := math.Min(c.height, c.height-float64(b.Bottom)) - y
-		if !(width >= 4 && height >= 4 && width*height < c.width*c.height*.9) {
-			continue
-		}
-		images = append(images, requests.RenderPageCrop{X: x, Y: y, Width: width, Height: height})
-	}
-	sort.SliceStable(images, func(i, j int) bool { return images[i].Y < images[j].Y })
 	for _, crop := range images {
 		for len(lines) > 0 && lines[0].y < crop.Y {
 			w.paragraph(lines[0])
@@ -145,6 +128,40 @@ func (w *wordOutput) writePage(c *conversion, n int) error {
 		w.paragraph(line)
 	}
 	return nil
+}
+func (c *conversion) illustrations() ([]requests.RenderPageCrop, error) {
+	count, err := c.engine.FPDFPage_CountObjects(&requests.FPDFPage_CountObjects{Page: c.page})
+	if err != nil {
+		return nil, err
+	}
+	var images []requests.RenderPageCrop
+	for i := 0; i < count.Count; i++ {
+		obj, err := c.engine.FPDFPage_GetObject(&requests.FPDFPage_GetObject{Page: c.page, Index: i})
+		if err != nil {
+			return nil, err
+		}
+		kind, err := c.engine.FPDFPageObj_GetType(&requests.FPDFPageObj_GetType{PageObject: obj.PageObject})
+		if err != nil {
+			return nil, err
+		}
+		if kind.Type != enums.FPDF_PAGEOBJ_IMAGE {
+			continue
+		}
+		b, err := c.engine.FPDFPageObj_GetBounds(&requests.FPDFPageObj_GetBounds{PageObject: obj.PageObject})
+		if err != nil {
+			return nil, err
+		}
+		x := math.Max(0, float64(b.Left))
+		y := math.Max(0, c.height-float64(b.Top))
+		width := math.Min(c.width, float64(b.Right)) - x
+		height := math.Min(c.height, c.height-float64(b.Bottom)) - y
+		if !(width >= 4 && height >= 4 && width*height < c.width*c.height*.9) {
+			continue
+		}
+		images = append(images, requests.RenderPageCrop{X: x, Y: y, Width: width, Height: height})
+	}
+	sort.SliceStable(images, func(i, j int) bool { return images[i].Y < images[j].Y })
+	return images, nil
 }
 func (w *wordOutput) paragraph(line textLine) {
 	size := min(64, max(16, int(math.Round(line.h*2.4))))

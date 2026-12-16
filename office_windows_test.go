@@ -23,7 +23,7 @@ func TestOfficeDropMenu(t *testing.T) {
 		want  []office.Action
 	}{
 		{[]string{"表格.XLSX"}, []office.Action{office.Print, office.Compress, office.Delete}},
-		{[]string{"单份.PDF"}, []office.Action{office.Merge, office.Split, office.Compress, office.Delete, office.PDFWord, office.PDFExcel, office.PDFPNG}},
+		{[]string{"单份.PDF"}, []office.Action{office.Merge, office.Split, office.Compress, office.Delete, office.PDFWordAI, office.PDFExcelAI, office.PDFWord, office.PDFExcel, office.PDFPNG}},
 		{[]string{"一.pdf", "二.PDF"}, []office.Action{office.Merge, office.Compress, office.Delete}},
 		{[]string{"说明.md"}, []office.Action{office.Compress, office.Delete, office.Check, office.Summary}},
 		{[]string{"test.zip"}, []office.Action{office.Compress, office.Extract, office.Delete}},
@@ -306,6 +306,41 @@ func TestRecycleSelection(t *testing.T) {
 	for _, order := range [][]string{{`C:\WORK`, `C:\work\dir\one.txt`}, {`C:\work\one.txt`, `C:\work`}} {
 		if _, e := recycleSelection(nil, order); e == nil {
 			t.Fatal(order)
+		}
+	}
+}
+
+func TestOfficeAIAndMinimize(t *testing.T) {
+	f := newForm("功能", panelWidth, 120)
+	if f.data[1]&2 == 0 || f.data[3]&4 == 0 {
+		t.Fatal("dialog needs minimize and taskbar styles")
+	}
+	for lang, labels := range officeLabels {
+		for _, configured := range []bool{true, false} {
+			a := &application{preferences: preferences{Language: lang}}
+			if configured {
+				a.preferences.Office = officeSettings{Endpoint: "localhost:8000/custom?api-version=1", ExactURL: true, Model: "local"}
+			}
+			for _, paths := range [][]string{nil, {"demo.pdf"}} {
+				menu := a.officeItems(paths)[0]
+				if menu.label != labels.ai {
+					t.Fatal(menu)
+				}
+				for _, op := range []office.Action{office.PDFWordAI, office.PDFExcelAI} {
+					found := false
+					for _, item := range menu.children {
+						if item.id == officeFirst+uintptr(op) {
+							found = true
+							if item.label == "" || item.label != labels.actions[op] || item.disabled == configured {
+								t.Fatal(lang, op, item)
+							}
+						}
+					}
+					if !found {
+						t.Fatal(lang, op)
+					}
+				}
+			}
 		}
 	}
 }

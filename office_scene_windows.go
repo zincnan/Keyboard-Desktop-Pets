@@ -19,7 +19,7 @@ var assignment = [office.Count]pet.Assignment{
 	office.Check: pet.Ambulance, office.Print: pet.Printer, office.Summary: pet.Notebook,
 	office.Merge: pet.Binder, office.Split: pet.Scissors, office.Compress: pet.Parcel,
 	office.Extract: pet.Unpack, office.Delete: pet.Garbage,
-	office.PDFWord: pet.Binder, office.PDFExcel: pet.Notebook, office.PDFPNG: pet.Printer,
+	office.PDFWordAI: pet.Binder, office.PDFExcelAI: pet.Notebook, office.PDFWord: pet.Binder, office.PDFExcel: pet.Notebook, office.PDFPNG: pet.Printer,
 }
 
 type overlay struct {
