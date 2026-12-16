@@ -99,7 +99,6 @@ var loadWorkstation = sync.OnceValues(func() (workstation, error) {
 })
 
 type Renderer struct {
-	workwear       leaderLayer
 	dc             *gg.Context
 	base           workstation
 	whale          artwork
@@ -194,6 +193,10 @@ func (r *Renderer) Draw(character Character, pose Pose) *image.RGBA {
 		cheeks := layers.cheeks.Bounds()
 		draw.DrawMask(canvas, cheeks, layers.upper, cheeks.Min, layers.cheeks, cheeks.Min, draw.Over)
 		drawAnimatedFace(d, character, style, pose)
+		// Let the snack and paw pass in front of facial accessories.
+		if pose.Outfit.Facewear != "medical-mask" || !seatedHasSnack(pose) {
+			drawAccessoryLayer(canvas, outfit[pose.Outfit.Facewear].front)
+		}
 		if seatedHasSnack(pose) {
 			drawSeatedSnack(d, character, style, pose)
 			// Keep the shoulder behind the cheek, with the arm in front as it eats.
@@ -206,9 +209,8 @@ func (r *Renderer) Draw(character Character, pose Pose) *image.RGBA {
 	}
 	drawAccessoryLayer(canvas, headwear.front)
 	drawAccessoryLayer(canvas, eyewear.front)
-	if pose.job != "" {
-		r.drawLeader(canvas, pose.job, character)
-		drawWork(d, pose.job, character)
+	if pose.job == Holding {
+		drawHeldDocument(d, character)
 	}
 	if pose.face.signal != noFaceSignal {
 		drawFaceSignal(d, style.signal, pose.face)

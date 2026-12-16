@@ -41,10 +41,14 @@ func (p *Pose) Work(job Assignment, t float64) {
 	}
 	// Work gear belongs to this pose. Manual and automatic selections stay intact.
 	switch job {
-	case Detective, Magic, Vault:
-		p.Outfit = Outfit{NoAccessory, NoAccessory}
+	case Detective:
+		p.Outfit = Outfit{"detective-cap", "monocle", NoAccessory}
+	case Magic:
+		p.Outfit = Outfit{"wizard-hat", "round-gold", NoAccessory}
+	case Vault:
+		p.Outfit = Outfit{"banker-hat", "monocle", "mustache"}
 	case Ambulance:
-		p.Outfit = Outfit{"nurse-cap", NoAccessory}
+		p.Outfit = Outfit{"nurse-cap", NoAccessory, "medical-mask"}
 	}
 	if t < .94 {
 		p.face.signal = surpriseSignal
@@ -72,40 +76,15 @@ func (p *Pose) Work(job Assignment, t float64) {
 	}
 }
 
-func drawWork(d *gg.Context, job Assignment, c Character) {
-	if job == Ambulance {
-		d.Push()
-		d.Translate(831, 508)
-		for _, side := range []float64{-1, 1} {
-			d.MoveTo(side*72, -24)
-			d.QuadraticTo(side*193, -27, side*233, -94)
-			d.MoveTo(side*72, 36)
-			d.QuadraticTo(side*201, 16, side*232, -76)
-			stroke(d, 0x68433d, 6)
-		}
-		d.MoveTo(-92, -35)
-		d.QuadraticTo(0, -60, 92, -35)
-		d.LineTo(87, 36)
-		d.QuadraticTo(0, 81, -87, 36)
-		d.ClosePath()
-		fillStroke(d, 0xc6f2f3, 0x583535, 8)
-		for _, y := range []float64{-12, 10, 30} {
-			d.MoveTo(-69, y)
-			d.QuadraticTo(0, y+8, 69, y)
-			stroke(d, 0x71b8c5, 5)
-		}
-		d.Pop()
-	}
-	if job == Holding {
-		d.Push()
-		d.Translate(832, 653)
-		d.Scale(4.5, 4.5)
-		paper(d, 0, 0)
-		d.Pop()
-		for _, x := range []float64{715, 949} {
-			d.DrawEllipse(x, 655, 34, 29)
-			fillStroke(d, seatedStyles[c].palette.fill, officeInk, 8)
-		}
+func drawHeldDocument(d *gg.Context, c Character) {
+	d.Push()
+	d.Translate(832, 653)
+	d.Scale(4.5, 4.5)
+	paper(d, 0, 0)
+	d.Pop()
+	for _, x := range []float64{715, 949} {
+		d.DrawEllipse(x, 655, 34, 29)
+		fillStroke(d, seatedStyles[c].palette.fill, officeInk, 8)
 	}
 }
 

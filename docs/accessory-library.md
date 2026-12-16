@@ -1,25 +1,27 @@
 # 桌宠饰品库
 
-运行下面的命令，再用浏览器打开 `tmp/previews/accessory-library.html`。用下拉框搭配头饰和眼饰，也可以查看全部组合。预览使用桌宠的实际渲染器。
+运行下面的命令，再用浏览器打开 `tmp/previews/accessory-library.html`。用下拉框搭配头饰、眼饰和脸饰，也可以查看全部组合。预览使用桌宠的实际渲染器。
 
 ```sh
 go run ./cmd/accessory-preview
 ```
 
-乌萨奇、小八和吉伊各有 11 款头饰和 3 款墨镜。预览页可以切换角色。运行桌宠后，在「装扮 → 头饰」或「装扮 → 眼饰」里选择自动、留空或固定饰品。首次使用或某个位置没有保存选择时，该位置默认留空。选择会随角色保存在用户设置中。
+乌萨奇、小八和吉伊各有 14 款头饰、5 款眼饰和 2 款脸饰。预览页可以切换角色。运行桌宠后，在「装扮」的三个子菜单里选择自动、留空或固定饰品。首次使用或某个位置没有保存选择时，该位置默认留空。选择会随角色保存在用户设置中。
 
 三只角色都可以自动听音乐，也可以从「动作 → 听音乐」立即触发。期间角色仍能打字、使用鼠标和换表情。头饰设为自动时，音乐开始会戴上耳机，结束后会恢复原先的头饰。手动选了帽子或留空时，音乐用音符表现。
+
+脸饰可选医用口罩或小卷胡子。吃零食时会暂时摘下口罩。开启剧情动画后，AI 任务会临时使用职业装扮，结束后恢复各栏选择。
 
 ## 新增或修改
 
 把透明 PNG 放进 [饰品素材目录](../internal/pet/assets/accessories)，并在 [usagi.json](../internal/pet/assets/accessories/usagi.json) 中添加或编辑一条记录。
 
-[小八](../internal/pet/assets/accessories/hachiware.json)和[吉伊](../internal/pet/assets/accessories/chiikawa.json)的同款饰品沿用乌萨奇配置中对应 `id` 的 PNG、名称和轮换规则，各自设置 `bounds` 和遮挡分界。要给其中一只增加专属款，可以在它的配置中填写完整记录。
+[小八](../internal/pet/assets/accessories/hachiware.json)和[吉伊](../internal/pet/assets/accessories/chiikawa.json)的同款饰品沿用乌萨奇配置中对应 `id` 的 PNG、名称和轮换规则，各自设置 `bounds` 和遮挡分界。如果同款帽子需要适配不同耳形，可以单独指定 `sprite`。要给其中一只增加专属款，可以在它的配置中填写完整记录。
 
 | 字段 | 含义 |
 | --- | --- |
 | `id` | 唯一的饰品标识，也是保存到用户设置中的值 |
-| `slot` | `headwear` 对应头饰，`eyewear` 对应眼饰 |
+| `slot` | `headwear` 对应头饰，`eyewear` 对应眼饰，`facewear` 对应脸饰 |
 | `names` | 每种语言的菜单名称，缺省语言使用英文名 |
 | `sprite` | 同一目录内的 PNG 文件名 |
 | `bounds` | `[x, y, 宽, 高]`，基于角色底图的 1536 × 1024 坐标 |

@@ -14,8 +14,15 @@
     {"id": "retro-headphones", "bounds": [472, 214, 711, 279]},
     {"id": "kaito-top-hat", "bounds": [507, 65, 638, 291], "covers_above_y": 344},
     {"id": "liberty-crown", "bounds": [451, 77, 750, 321]},
+    {"id": "detective-cap", "sprite": "hachiware-detective-cap.png", "bounds": [527, 25, 600, 380]},
+    {"id": "wizard-hat", "sprite": "hachiware-wizard-hat.png", "bounds": [527, 25, 600, 380]},
+    {"id": "banker-hat", "sprite": "hachiware-banker-hat.png", "bounds": [527, 25, 600, 380]},
     {"id": "sunglasses", "bounds": [630, 362, 394, 116]},
     {"id": "silver-visor", "bounds": [617, 367, 418, 112]},
-    {"id": "plum-shades", "bounds": [620, 371, 414, 103]}
+    {"id": "plum-shades", "bounds": [620, 371, 414, 103]},
+    {"id": "monocle", "bounds": [827, 345, 210, 270]},
+    {"id": "round-gold", "bounds": [657, 345, 340, 160]},
+    {"id": "medical-mask", "bounds": [577, 425, 500, 180]},
+    {"id": "mustache", "bounds": [717, 465, 220, 105]}
   ]
 }

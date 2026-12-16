@@ -11,7 +11,7 @@ func TestUsagiDefaultsToEmptyAccessorySlots(t *testing.T) {
 	m := New(Usagi, start)
 	m.outfit.nextHeadwear = start
 	m.outfit.nextEyewear = start
-	empty := Outfit{NoAccessory, NoAccessory}
+	empty := Outfit{NoAccessory, NoAccessory, NoAccessory}
 	if got := m.Frame(start).Outfit; got != empty {
 		t.Fatalf("new Usagi has outfit %+v, want %+v", got, empty)
 	}
@@ -22,7 +22,7 @@ func TestUsagiDefaultsToEmptyAccessorySlots(t *testing.T) {
 		t.Fatalf("music filled a default empty slot: %+v", frame)
 	}
 	explicitAuto := Outfit{Headwear: AutoAccessory}
-	if got := NormalizeOutfit(Usagi, explicitAuto); got != (Outfit{AutoAccessory, NoAccessory}) {
+	if got := NormalizeOutfit(Usagi, explicitAuto); got != (Outfit{AutoAccessory, NoAccessory, NoAccessory}) {
 		t.Fatalf("normalizing %+v lost an explicit selection or filled an unset slot: %+v", explicitAuto, got)
 	}
 }
@@ -40,7 +40,7 @@ func verifyMusicAndOutfit(t *testing.T, character Character) {
 	m.outfit.nextHeadwear = start.Add(10 * time.Millisecond)
 	m.SetOutfit(Outfit{Headwear: AutoAccessory, Eyewear: "sunglasses"})
 	rest := m.Frame(start.Add(50 * time.Millisecond))
-	if rest.Outfit != (Outfit{"beret", "sunglasses"}) {
+	if rest.Outfit != (Outfit{"beret", "sunglasses", NoAccessory}) {
 		t.Fatalf("unexpected outfit before listening: %+v", rest.Outfit)
 	}
 
@@ -49,14 +49,14 @@ func verifyMusicAndOutfit(t *testing.T, character Character) {
 	m.Key(key, true, start.Add(110*time.Millisecond))
 	m.MouseButton(Left, true, start.Add(115*time.Millisecond))
 	playing := m.Frame(start.Add(190 * time.Millisecond))
-	if !playing.Listening || playing.Outfit != (Outfit{"headphones", "sunglasses"}) ||
+	if !playing.Listening || playing.Outfit != (Outfit{"headphones", "sunglasses", NoAccessory}) ||
 		playing.Input.LeftHand.Key != key || playing.Input.Buttons[Left] <= .9 || playing.face.features.Focus <= 0 {
 		t.Fatalf("listening did not compose with typing, mouse and the focused face: %+v", playing)
 	}
 
 	m.SetOutfit(Outfit{Headwear: "beret", Eyewear: NoAccessory})
 	manual := m.Frame(start.Add(210 * time.Millisecond))
-	if !manual.Listening || manual.Outfit != (Outfit{"beret", NoAccessory}) {
+	if !manual.Listening || manual.Outfit != (Outfit{"beret", NoAccessory, NoAccessory}) {
 		t.Fatalf("music overwrote a manual outfit: %+v", manual.Outfit)
 	}
 	m.SetOutfit(Outfit{Headwear: AutoAccessory, Eyewear: "sunglasses"})
@@ -76,15 +76,15 @@ func TestUsagiStartsMusicAutomaticallyAndKeepsSlotsIndependent(t *testing.T) {
 	m.outfit.nextMusic = start.Add(10 * time.Millisecond)
 	m.SetOutfit(Outfit{Headwear: NoAccessory, Eyewear: "sunglasses"})
 	frame := m.Frame(start.Add(100 * time.Millisecond))
-	if !frame.Listening || frame.Outfit != (Outfit{NoAccessory, "sunglasses"}) {
+	if !frame.Listening || frame.Outfit != (Outfit{NoAccessory, "sunglasses", NoAccessory}) {
 		t.Fatalf("automatic music failed or overrode the empty headwear slot: %+v", frame)
 	}
-	if got := NormalizeOutfit(Usagi, Outfit{Headwear: "sunglasses", Eyewear: "headphones"}); got != (Outfit{NoAccessory, NoAccessory}) {
+	if got := NormalizeOutfit(Usagi, Outfit{Headwear: "sunglasses", Eyewear: "headphones"}); got != (Outfit{NoAccessory, NoAccessory, NoAccessory}) {
 		t.Fatalf("wrong-slot IDs were accepted: %+v", got)
 	}
 	m.Select(Hachiware, start.Add(150*time.Millisecond))
 	frame = m.Frame(start.Add(200 * time.Millisecond))
-	if frame.Listening || frame.Outfit != (Outfit{NoAccessory, NoAccessory}) {
+	if frame.Listening || frame.Outfit != (Outfit{NoAccessory, NoAccessory, NoAccessory}) {
 		t.Fatal("changing character carried over Usagi's music or outfit")
 	}
 }
@@ -123,6 +123,26 @@ func TestAccessoryRearLayerDirections(t *testing.T) {
 		}
 		if headphones.back == nil || headphones.front == nil || headphones.back.Bounds().Max.Y != headphones.front.Bounds().Min.Y {
 			t.Fatalf("%s: upper headband must draw behind the ears and meet the earcups", character)
+		}
+	}
+}
+
+func TestFacewearRotationAndMixing(t *testing.T) {
+	now := time.Now()
+	for _, c := range DesktopCharacters() {
+		m := New(c, now)
+		mix := Outfit{"wizard-hat", "monocle", AutoAccessory}
+		m.SetOutfit(mix)
+		for _, want := range []string{"medical-mask", "mustache", NoAccessory} {
+			m.outfit.nextFacewear = now
+			got, _, _ := m.outfit.frame(now, Idle)
+			if got != (Outfit{mix.Headwear, mix.Eyewear, want}) {
+				t.Fatalf("%s: got %v, want facewear %s", c, got, want)
+			}
+		}
+		wrong := Outfit{"medical-mask", "mustache", "monocle"}
+		if got := NormalizeOutfit(c, wrong); got != (Outfit{NoAccessory, NoAccessory, NoAccessory}) {
+			t.Fatalf("%s accepted wrong slots: %v", c, got)
 		}
 	}
 }

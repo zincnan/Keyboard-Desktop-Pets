@@ -28,6 +28,8 @@ const (
 	menuHeadwearNone
 	menuEyewearAuto
 	menuEyewearNone
+	menuFacewearAuto
+	menuFacewearNone
 )
 
 const (
@@ -349,11 +351,7 @@ func (a *application) selectAccessory(slot pet.AccessorySlot, id string) {
 		return
 	}
 	outfit := pet.NormalizeOutfit(character, a.preferences.Outfits[character])
-	if slot == pet.Headwear {
-		outfit.Headwear = id
-	} else {
-		outfit.Eyewear = id
-	}
+	outfit.Set(slot, id)
 	if a.preferences.Outfits == nil {
 		a.preferences.Outfits = make(map[pet.Character]pet.Outfit)
 	}

@@ -35,7 +35,8 @@
     article { border: 1px solid #e3cebc; border-radius: 12px; background: #fffaf2; overflow: hidden; }
     article img { width: 100%; max-width: 570px; height: auto; display: block; margin: auto; }
     article h2 { padding: 8px 12px 5px; }
-    .scene { overflow: hidden; }
+    .scene { overflow: hidden; display: grid; }
+    .scene img { grid-area: 1 / 1; }
     .face-detail img { transform: scale(1.55); transform-origin: 48% 0; }
     .detail-toggle { display: flex; align-items: center; gap: 5px; min-height: 36px; }
   </style>
@@ -55,32 +56,32 @@
     {{else if .HasEyewearDrafts}}
     <p>候选款仅用于预览。取消勾选「头部特写」即可查看整只桌宠。</p>
     {{else}}
-    <p>选择头饰和眼饰试搭，勾选「头部特写」可查看佩戴位置。</p>
+    <p>选择头饰、眼饰和脸饰试搭，勾选「头部特写」可查看佩戴位置。</p>
     {{end}}
   <div class="filters">
     <label>头饰
       <select data-select-headwear>
-        {{range .Headwear}}<option value="{{.ID}}">{{.Name}}</option>{{end}}
+        {{range .Headwear}}<option data-src="{{.Preview}}" value="{{.ID}}">{{.Name}}</option>{{end}}
         <option value=""{{if .HasHeadwearDrafts}} selected{{end}}>对比所有头饰</option>
       </select>
     </label>
     <label>眼饰
       <select data-select-eyewear>
-        <option value="">对比所有墨镜</option>
+        <option value="">对比所有眼饰</option>
         {{$empty := or .HasHeadwearDrafts (not .HasEyewearDrafts)}}
-        {{range .Eyewear}}<option value="{{.ID}}"{{if and (eq .ID "none") $empty}} selected{{end}}>{{.Name}}</option>{{end}}
+        {{range .Eyewear}}<option data-src="{{.Preview}}" value="{{.ID}}"{{if and (eq .ID "none") $empty}} selected{{end}}>{{.Name}}</option>{{end}}
+      </select>
+    </label>
+    <label>脸饰
+      <select data-select-facewear>
+        {{range .Facewear}}<option data-src="{{.Preview}}" value="{{.ID}}">{{.Name}}</option>{{end}}
+        <option value="">对比所有脸饰</option>
       </select>
     </label>
     <button data-show-all type="button">查看全部组合</button>
     <label class="detail-toggle"><input type="checkbox" data-face-detail{{if or .HasHeadwearDrafts .HasEyewearDrafts}} checked{{end}}> 头部特写</label>
   </div>
   <section aria-label="{{$character.Name}}的装扮预览"{{if or .HasHeadwearDrafts .HasEyewearDrafts}} class="face-detail"{{end}}>
-    {{range .Samples}}
-    <article data-headwear="{{.Headwear.ID}}" data-eyewear="{{.Eyewear.ID}}">
-      <h2>{{.Headwear.Name}} · {{.Eyewear.Name}}</h2>
-      <div class="scene"><img loading="lazy" src="{{.Preview}}" alt="{{$character.Name}}装扮，{{.Headwear.Name}}，{{.Eyewear.Name}}"></div>
-    </article>
-    {{end}}
   </section>
   </div>
   {{end}}
@@ -91,31 +92,35 @@
       for (const panel of panels) panel.hidden = panel.dataset.character !== character.value;
     }
     for (const panel of panels) {
-      const headwear = panel.querySelector('[data-select-headwear]');
-      const eyewear = panel.querySelector('[data-select-eyewear]');
+      const selectors = [...panel.querySelectorAll('.filters select')];
       const gallery = panel.querySelector('section');
       const detail = panel.querySelector('[data-face-detail]');
-      const cards = panel.querySelectorAll('article');
-      function previewSelection() {
-        const comparingHeadwear = headwear.value === '';
-        const comparingEyewear = eyewear.value === '';
-        gallery.classList.toggle('comparing', comparingHeadwear || comparingEyewear);
-        for (const card of cards) {
-          const matchesHeadwear = comparingHeadwear
-            ? card.dataset.headwear !== 'none'
-            : card.dataset.headwear === headwear.value;
-          const matchesEyewear = comparingEyewear
-            ? card.dataset.eyewear !== 'none'
-            : card.dataset.eyewear === eyewear.value;
-          card.hidden = !matchesHeadwear || !matchesEyewear;
+      function previewSelection(all = false) {
+        gallery.classList.toggle('comparing', !all && selectors.some(select => !select.value));
+        const [hats, glasses, faces] = selectors.map(select => [...select.options].filter(option =>
+          option.value && (all || (select.value ? option.selected : option.value !== 'none'))));
+        const cards = document.createDocumentFragment();
+        for (const hat of hats) for (const eye of glasses) for (const face of faces) {
+          const card = document.createElement('article');
+          const title = document.createElement('h2');
+          title.textContent = [hat, eye, face].map(item => item.textContent).join(' · ');
+          const scene = document.createElement('div');
+          scene.className = 'scene';
+          for (const layer of [hat, face, eye]) {
+            if (!layer.dataset.src) continue;
+            const img = document.createElement('img');
+            img.alt = layer === hat ? title.textContent : '';
+            img.loading = 'lazy';
+            img.src = layer.dataset.src;
+            scene.append(img);
+          }
+          card.append(title, scene);
+          cards.append(card);
         }
+        gallery.replaceChildren(cards);
       }
-      headwear.addEventListener('change', previewSelection);
-      eyewear.addEventListener('change', previewSelection);
-      panel.querySelector('[data-show-all]').addEventListener('click', () => {
-        gallery.classList.remove('comparing');
-        for (const card of cards) card.hidden = false;
-      });
+      for (const select of selectors) select.addEventListener('change', () => previewSelection());
+      panel.querySelector('[data-show-all]').addEventListener('click', () => previewSelection(true));
       detail.addEventListener('change', () => gallery.classList.toggle('face-detail', detail.checked));
       previewSelection();
     }

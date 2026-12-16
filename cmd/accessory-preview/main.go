@@ -7,6 +7,7 @@ import (
 	"flag"
 	"fmt"
 	"html/template"
+	"image"
 	"image/png"
 	"os"
 	"path/filepath"
@@ -21,6 +22,7 @@ const previewWidth, previewHeight = 600, 455
 
 type choice struct {
 	ID, Name string
+	Preview  template.URL
 	draft    *accessoryDraft
 }
 
@@ -31,15 +33,9 @@ func (c choice) accessoryID() string {
 	return c.ID
 }
 
-type sample struct {
-	Headwear, Eyewear choice
-	Preview           template.URL
-}
-
 type gallery struct {
 	Character                           pet.Character
-	Headwear, Eyewear                   []choice
-	Samples                             []sample
+	Headwear, Eyewear, Facewear         []choice
 	HasHeadwearDrafts, HasEyewearDrafts bool
 }
 
@@ -103,14 +99,18 @@ func buildGallery(renderer *pet.Renderer, character pet.Character, headwearDraft
 		Character:         character,
 		Headwear:          []choice{{ID: pet.NoAccessory, Name: "头饰留空"}},
 		Eyewear:           []choice{{ID: pet.NoAccessory, Name: "眼饰留空"}},
+		Facewear:          []choice{{ID: pet.NoAccessory, Name: "脸饰留空"}},
 		HasHeadwearDrafts: len(headwearDrafts) > 0,
 		HasEyewearDrafts:  len(eyewearDrafts) > 0,
 	}
 	for _, item := range items {
 		choice := choice{ID: item.ID, Name: item.Name("zh-CN")}
-		if item.Slot == pet.Headwear {
+		switch item.Slot {
+		case pet.Headwear:
 			page.Headwear = append(page.Headwear, choice)
-		} else {
+		case pet.Facewear:
+			page.Facewear = append(page.Facewear, choice)
+		case pet.Eyewear:
 			if page.HasEyewearDrafts {
 				choice.Name += "（现款）"
 			}
@@ -125,23 +125,32 @@ func buildGallery(renderer *pet.Renderer, character pet.Character, headwearDraft
 	if err != nil {
 		return gallery{}, err
 	}
-	for _, hat := range page.Headwear {
-		for _, glasses := range page.Eyewear {
-			frame, err := renderer.DrawOutfit(character, pet.Outfit{Headwear: hat.accessoryID(), Eyewear: glasses.accessoryID()}, false)
+	// Store each image only once. The offline gallery composes the three
+	// layers in the same order as Renderer.Draw.
+	for slot, items := range map[pet.AccessorySlot][]choice{pet.Headwear: page.Headwear, pet.Facewear: page.Facewear, pet.Eyewear: page.Eyewear} {
+		for i := range items {
+			entry := &items[i]
+			var frame *image.RGBA
+			if slot == pet.Headwear {
+				frame, err = renderer.DrawOutfit(character, pet.Outfit{Headwear: entry.accessoryID()}, false)
+			} else if entry.draft != nil {
+				frame = image.NewRGBA(image.Rect(0, 0, previewWidth, previewHeight))
+			} else if entry.ID == pet.NoAccessory {
+				continue
+			} else {
+				frame, err = renderer.DrawAccessoryOverlay(character, entry.ID)
+			}
 			if err != nil {
 				return gallery{}, err
 			}
-			for _, draft := range []*accessoryDraft{hat.draft, glasses.draft} {
-				if draft != nil {
-					frame = draft.render(frame)
-				}
+			if entry.draft != nil {
+				frame = entry.draft.render(frame)
 			}
-			var imageBuffer bytes.Buffer
-			if err := png.Encode(&imageBuffer, frame); err != nil {
+			var buf bytes.Buffer
+			if err := png.Encode(&buf, frame); err != nil {
 				return gallery{}, err
 			}
-			url := "data:image/png;base64," + base64.StdEncoding.EncodeToString(imageBuffer.Bytes())
-			page.Samples = append(page.Samples, sample{hat, glasses, template.URL(url)})
+			entry.Preview = template.URL("data:image/png;base64," + base64.StdEncoding.EncodeToString(buf.Bytes()))
 		}
 	}
 	return page, nil

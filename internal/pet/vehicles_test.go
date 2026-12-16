@@ -37,18 +37,23 @@ func TestTemporaryWorkOutfits(t *testing.T) {
 	for _, actor := range DesktopCharacters() {
 		m := New(actor, now)
 		for _, selected := range []Outfit{
-			{"headphones", "sunglasses"},
-			{NoAccessory, NoAccessory},
-			{AutoAccessory, AutoAccessory},
+			{"headphones", "sunglasses", "mustache"},
+			{NoAccessory, NoAccessory, NoAccessory},
+			{AutoAccessory, AutoAccessory, AutoAccessory},
 		} {
 			m.SetOutfit(selected)
 			current := m.Frame(now).Outfit
 			for _, job := range []Assignment{Ambulance, Detective, Magic, Vault, Printer, Notebook, Binder, Scissors, Garbage, Parcel, Unpack, Holding} {
 				want := current
-				if job == Detective || job == Magic || job == Vault {
-					want = Outfit{NoAccessory, NoAccessory}
-				} else if job == Ambulance {
-					want = Outfit{"nurse-cap", NoAccessory}
+				switch job {
+				case Detective:
+					want = Outfit{"detective-cap", "monocle", NoAccessory}
+				case Magic:
+					want = Outfit{"wizard-hat", "round-gold", NoAccessory}
+				case Vault:
+					want = Outfit{"banker-hat", "monocle", "mustache"}
+				case Ambulance:
+					want = Outfit{"nurse-cap", NoAccessory, "medical-mask"}
 				}
 				for _, elapsed := range []float64{.3, 2.4} {
 					p := m.Frame(now)
@@ -77,7 +82,7 @@ func TestTeamJourney(t *testing.T) {
 	now := time.Now()
 	for _, actor := range DesktopCharacters() {
 		model := New(actor, now)
-		model.SetOutfit(Outfit{"headphones", "sunglasses"})
+		model.SetOutfit(Outfit{"headphones", "sunglasses", NoAccessory})
 		plain := model.Frame(now)
 		saved := bytes.Clone(r.Draw(actor, plain).Pix)
 		for _, job := range []Assignment{Ambulance, Detective, Magic, Vault} {
@@ -92,7 +97,7 @@ func TestTeamJourney(t *testing.T) {
 			pose.Work(job, 2)
 			bare := pose
 			bare.job = ""
-			bare.Outfit = Outfit{NoAccessory, NoAccessory}
+			bare.Outfit = Outfit{NoAccessory, NoAccessory, NoAccessory}
 			without := bytes.Clone(r.Draw(actor, bare).Pix)
 			if bytes.Equal(without, r.Draw(actor, pose).Pix) {
 				t.Fatalf("%s %s: missing outfit", actor, job)

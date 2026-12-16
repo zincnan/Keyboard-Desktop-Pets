@@ -3,26 +3,27 @@ package pet
 import "time"
 
 type outfitAnimation struct {
-	pack                                 *accessoryPack
-	selection, automatic                 Outfit
-	nextHeadwear, nextEyewear, nextMusic time.Time
-	musicStart, musicEnd                 time.Time
+	pack                                               *accessoryPack
+	selection, automatic                               Outfit
+	nextHeadwear, nextEyewear, nextFacewear, nextMusic time.Time
+	musicStart, musicEnd                               time.Time
 }
 
 func newOutfitAnimation(pack *accessoryPack, now time.Time) outfitAnimation {
 	return outfitAnimation{
 		pack:         pack,
-		selection:    Outfit{NoAccessory, NoAccessory},
-		automatic:    Outfit{NoAccessory, NoAccessory},
+		selection:    Outfit{NoAccessory, NoAccessory, NoAccessory},
+		automatic:    Outfit{NoAccessory, NoAccessory, NoAccessory},
 		nextHeadwear: now.Add(randomInterval(4500, 6500)),
 		nextEyewear:  now.Add(randomInterval(7400, 10500)),
+		nextFacewear: now.Add(randomInterval(11000, 15000)),
 		nextMusic:    now.Add(randomInterval(15000, 21000)),
 	}
 }
 
 func (m *Model) SetOutfit(outfit Outfit) {
 	if p := m.outfit.pack; p != nil {
-		m.outfit.selection = Outfit{p.selection(Headwear, outfit.Headwear), p.selection(Eyewear, outfit.Eyewear)}
+		m.outfit.selection = p.normalize(outfit)
 	}
 }
 
@@ -75,6 +76,10 @@ func (a *outfitAnimation) frame(now time.Time, mood Mood) (outfit Outfit, listen
 			a.automatic.Headwear = nextAccessory(a.pack.autoHeadwear, a.automatic.Headwear)
 			a.nextHeadwear = now.Add(randomInterval(7500, 12500))
 		}
+		if a.selection.Facewear == AutoAccessory && !now.Before(a.nextFacewear) {
+			a.automatic.Facewear = nextAccessory(a.pack.autoFacewear, a.automatic.Facewear)
+			a.nextFacewear = now.Add(randomInterval(14000, 21000))
+		}
 		if a.selection.Eyewear == AutoAccessory && !now.Before(a.nextEyewear) {
 			a.automatic.Eyewear = nextAccessory(a.pack.autoEyewear, a.automatic.Eyewear)
 			a.nextEyewear = now.Add(randomInterval(11000, 16500))
@@ -108,6 +113,9 @@ func (a *outfitAnimation) resolve(outfit Outfit, listening bool) Outfit {
 		if listening {
 			outfit.Headwear = a.pack.MusicHeadwear
 		}
+	}
+	if outfit.Facewear == AutoAccessory {
+		outfit.Facewear = a.automatic.Facewear
 	}
 	if outfit.Eyewear == AutoAccessory {
 		outfit.Eyewear = a.automatic.Eyewear

@@ -8,15 +8,10 @@ import (
 	"image"
 	"image/draw"
 	"image/png"
-	"math"
 	"sync"
 
 	"github.com/fogleman/gg"
-	xdraw "golang.org/x/image/draw"
 )
-
-//go:embed assets/teams/leaders.png
-var leaderPNG []byte
 
 //go:embed assets/teams/crew.png
 var teamPNG []byte
@@ -26,48 +21,6 @@ var teamIndex []byte
 
 func (job Assignment) themed() bool {
 	return job == Ambulance || job == Detective || job == Magic || job == Vault
-}
-
-// The nurse uses the existing cap and mask. The three extra rows are
-// transparent overlays, registered to the midpoint between the eyes.
-var leaderRows = map[Assignment]int{Detective: 0, Magic: 1, Vault: 2}
-var leaderColumns = map[Character]int{Usagi: 0, Hachiware: 1, Chiikawa: 2}
-var loadLeaders = sync.OnceValues(func() (image.Image, error) {
-	return png.Decode(bytes.NewReader(leaderPNG))
-})
-
-type leaderLayer struct {
-	job   Assignment
-	actor Character
-	front *image.RGBA
-}
-
-// Keep just the current scaled overlay. A new renderer owns each DPI/size.
-func (r *Renderer) drawLeader(dst *image.RGBA, job Assignment, actor Character) {
-	row, ok := leaderRows[job]
-	if !ok {
-		return
-	}
-	col, ok := leaderColumns[actor]
-	if !ok {
-		return
-	}
-	if r.workwear.job != job || r.workwear.actor != actor {
-		sheet, err := loadLeaders()
-		if err != nil {
-			return
-		}
-		const w, h = 600, 620
-		src := image.Rect(0, 0, w, h).Add(image.Pt(col*w, row*h))
-		eyes := seatedStyles[actor].eyes
-		x := (eyes[0].x+eyes[1].x)/2 - sceneLeft - 300
-		y := eyes[0].y - 420
-		bounds := image.Rect(int(math.Round(x*r.scaleX)), int(math.Round(y*r.scaleY)), int(math.Round((x+w)*r.scaleX)), int(math.Round((y+h)*r.scaleY)))
-		front := image.NewRGBA(bounds)
-		xdraw.ApproxBiLinear.Scale(front, bounds, sheet, src, draw.Src, nil)
-		r.workwear = leaderLayer{job, actor, front}
-	}
-	drawAccessoryLayer(dst, r.workwear.front)
 }
 
 // crew.json stores [x,y,width,height,pivotX,pivotY] in design units.

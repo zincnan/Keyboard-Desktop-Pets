@@ -186,7 +186,7 @@ func TestFolderMenu(t *testing.T) {
 func TestOutfitPreviewDoesNotCommit(t *testing.T) {
 	now := time.Now()
 	for _, character := range pet.DesktopCharacters() {
-		saved := pet.Outfit{Headwear: "beret", Eyewear: "sunglasses"}
+		saved := pet.Outfit{Headwear: "beret", Eyewear: "sunglasses", Facewear: "medical-mask"}
 		a := &application{model: pet.New(character, now), preferences: preferences{Language: defaultLanguage, Outfits: map[pet.Character]pet.Outfit{character: saved}}}
 		a.model.SetOutfit(saved)
 		items, err := pet.Accessories(character)
@@ -198,10 +198,13 @@ func TestOutfitPreviewDoesNotCommit(t *testing.T) {
 			pose := a.model.Frame(now)
 			a.previewOutfit(&pose, now)
 			expected := saved
-			if item.Slot == pet.Headwear {
+			switch item.Slot {
+			case pet.Headwear:
 				expected.Headwear = item.ID
-			} else {
+			case pet.Eyewear:
 				expected.Eyewear = item.ID
+			case pet.Facewear:
+				expected.Facewear = item.ID
 			}
 			if pose.Outfit != expected {
 				t.Fatal(character, item.ID, pose.Outfit)
@@ -360,6 +363,41 @@ func TestOfficeTeamAssignments(t *testing.T) {
 	} {
 		if got := assignment[action]; got != want {
 			t.Errorf("action %v: got %s, want %s", action, got, want)
+		}
+	}
+}
+
+func TestFacewearMenuAndLegacySave(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "settings.json")
+	if err := os.WriteFile(path, []byte(`{"outfits":{"usagi":{"headwear":"beret","eyewear":"sunglasses"}}}`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	saved := readPreferences(path)
+	want := pet.Outfit{Headwear: "beret", Eyewear: "sunglasses", Facewear: pet.NoAccessory}
+	if got := saved.Outfits[pet.Usagi]; got != want {
+		t.Fatalf("legacy selection: %v", got)
+	}
+	a := &application{model: pet.New(pet.Usagi, time.Now()), preferences: saved, settingsPath: path, visible: true}
+	for lang, labels := range translations {
+		a.preferences.Language = lang
+		menus := a.outfitMenu(labels)
+		if len(menus) != 3 || labels.facewear == "" || menus[2].label != labels.facewear {
+			t.Fatal(lang, menus)
+		}
+		active := want.Facewear
+		for i, row := range menus[2].children {
+			if row.id == 0 {
+				continue
+			}
+			slot, id := a.menuAccessory(row.id)
+			if slot != pet.Facewear || row.label == "" || row.checked != (id == active) {
+				t.Fatal(lang, i, id, row)
+			}
+			a.selectAccessory(slot, id)
+			want.Facewear = id
+			if got := readPreferences(path).Outfits[pet.Usagi]; got != want {
+				t.Fatalf("%s: saved %v, want %v", lang, got, want)
+			}
 		}
 	}
 }

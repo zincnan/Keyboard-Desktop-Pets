@@ -92,6 +92,30 @@
       "auto": true
     },
     {
+      "id": "detective-cap",
+      "slot": "headwear",
+      "names": { "zh-CN": "格纹侦探帽", "zh-TW": "格紋偵探帽", "en": "Plaid detective cap", "ja": "チェックの探偵帽", "ko": "체크 탐정 모자" },
+      "sprite": "usagi-detective-cap.png",
+      "bounds": [531, 14, 600, 380],
+      "auto": true
+    },
+    {
+      "id": "wizard-hat",
+      "slot": "headwear",
+      "names": { "zh-CN": "星月魔法帽", "zh-TW": "星月魔法帽", "en": "Moon and stars wizard hat", "ja": "星と月の魔法帽", "ko": "별과 달 마법사 모자" },
+      "sprite": "usagi-wizard-hat.png",
+      "bounds": [531, 14, 600, 380],
+      "auto": true
+    },
+    {
+      "id": "banker-hat",
+      "slot": "headwear",
+      "names": { "zh-CN": "黑金礼帽", "zh-TW": "黑金禮帽", "en": "Black and gold top hat", "ja": "黒と金のシルクハット", "ko": "블랙 골드 실크햇" },
+      "sprite": "usagi-banker-hat.png",
+      "bounds": [531, 14, 600, 380],
+      "auto": true
+    },
+    {
       "id": "sunglasses",
       "slot": "eyewear",
       "names": { "zh-CN": "经典黑墨镜", "zh-TW": "經典黑墨鏡", "en": "Classic black shades", "ja": "黒のクラシックサングラス", "ko": "클래식 검정 선글라스" },
@@ -113,6 +137,38 @@
       "names": { "zh-CN": "紫雾切角", "zh-TW": "紫霧切角", "en": "Angular plum shades", "ja": "スモーキーパープルサングラス", "ko": "스모키 퍼플 각진 선글라스" },
       "sprite": "usagi-plum-shades.png",
       "bounds": [641, 365, 378, 100],
+      "auto": true
+    },
+    {
+      "id": "monocle",
+      "slot": "eyewear",
+      "names": { "zh-CN": "金边单片眼镜", "zh-TW": "金邊單片眼鏡", "en": "Gold monocle", "ja": "金縁のモノクル", "ko": "금테 단안경" },
+      "sprite": "monocle.png",
+      "bounds": [831, 334, 210, 270],
+      "auto": true
+    },
+    {
+      "id": "round-gold",
+      "slot": "eyewear",
+      "names": { "zh-CN": "金丝圆眼镜", "zh-TW": "金絲圓眼鏡", "en": "Round gold glasses", "ja": "金縁の丸眼鏡", "ko": "금테 원형 안경" },
+      "sprite": "round-gold.png",
+      "bounds": [670, 334, 323, 160],
+      "auto": true
+    },
+    {
+      "id": "medical-mask",
+      "slot": "facewear",
+      "names": { "zh-CN": "医用口罩", "zh-TW": "醫用口罩", "en": "Medical mask", "ja": "医療用マスク", "ko": "의료용 마스크" },
+      "sprite": "medical-mask.png",
+      "bounds": [581, 414, 500, 180],
+      "auto": true
+    },
+    {
+      "id": "mustache",
+      "slot": "facewear",
+      "names": { "zh-CN": "小卷胡子", "zh-TW": "小捲鬍子", "en": "Curled mustache", "ja": "カール口ひげ", "ko": "꼬부랑 콧수염" },
+      "sprite": "mustache.png",
+      "bounds": [721, 454, 220, 105],
       "auto": true
     }
   ]

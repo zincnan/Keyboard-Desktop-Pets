@@ -118,28 +118,25 @@ func (a *application) menuEntries() []menuEntry {
 func (a *application) outfitMenu(t menuText) []menuEntry {
 	character := a.model.Character
 	selected := pet.NormalizeOutfit(character, a.preferences.Outfits[character])
-	headwear := []menuEntry{
-		{id: menuHeadwearAuto, label: t.automatic, checked: selected.Headwear == pet.AutoAccessory},
-		{id: menuHeadwearNone, label: t.emptySlot, checked: selected.Headwear == pet.NoAccessory},
-		{},
-	}
-	eyewear := []menuEntry{
-		{id: menuEyewearAuto, label: t.automatic, checked: selected.Eyewear == pet.AutoAccessory},
-		{id: menuEyewearNone, label: t.emptySlot, checked: selected.Eyewear == pet.NoAccessory},
-		{},
-	}
 	accessories, _ := pet.Accessories(character)
-	for i, item := range accessories {
-		row := menuEntry{id: menuAccessoryFirst + uintptr(i), label: item.Name(string(a.preferences.Language))}
-		if item.Slot == pet.Headwear {
-			row.checked = selected.Headwear == item.ID
-			headwear = append(headwear, row)
-		} else {
-			row.checked = selected.Eyewear == item.ID
-			eyewear = append(eyewear, row)
+	submenu := func(label string, slot pet.AccessorySlot, selectedID string, auto, none uintptr) menuEntry {
+		rows := []menuEntry{
+			{id: auto, label: t.automatic, checked: selectedID == pet.AutoAccessory},
+			{id: none, label: t.emptySlot, checked: selectedID == pet.NoAccessory},
+			{},
 		}
+		for i, item := range accessories {
+			if item.Slot == slot {
+				rows = append(rows, menuEntry{id: menuAccessoryFirst + uintptr(i), label: item.Name(string(a.preferences.Language)), checked: selectedID == item.ID})
+			}
+		}
+		return menuEntry{label: label, children: rows}
 	}
-	return []menuEntry{{label: t.headwear, children: headwear}, {label: t.eyewear, children: eyewear}}
+	return []menuEntry{
+		submenu(t.headwear, pet.Headwear, selected.Headwear, menuHeadwearAuto, menuHeadwearNone),
+		submenu(t.eyewear, pet.Eyewear, selected.Eyewear, menuEyewearAuto, menuEyewearNone),
+		submenu(t.facewear, pet.Facewear, selected.Facewear, menuFacewearAuto, menuFacewearNone),
+	}
 }
 
 func percent(scale int) string { return fmt.Sprintf("%d%%", scale) }
@@ -269,6 +266,10 @@ func (a *application) menuAccessory(id uintptr) (pet.AccessorySlot, string) {
 		return pet.Headwear, pet.AutoAccessory
 	case menuHeadwearNone:
 		return pet.Headwear, pet.NoAccessory
+	case menuFacewearAuto:
+		return pet.Facewear, pet.AutoAccessory
+	case menuFacewearNone:
+		return pet.Facewear, pet.NoAccessory
 	case menuEyewearAuto:
 		return pet.Eyewear, pet.AutoAccessory
 	case menuEyewearNone:
@@ -284,14 +285,7 @@ func (a *application) menuAccessory(id uintptr) (pet.AccessorySlot, string) {
 }
 
 func (a *application) previewOutfit(p *pet.Pose, now time.Time) {
-	switch a.previewSlot {
-	case pet.Headwear:
-		p.Outfit.Headwear = a.previewID
-	case pet.Eyewear:
-		p.Outfit.Eyewear = a.previewID
-	default:
-		return
-	}
+	p.Outfit.Set(a.previewSlot, a.previewID)
 	p.Outfit = a.model.ResolveOutfit(p.Outfit, now)
 }
 

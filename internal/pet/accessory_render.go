@@ -57,10 +57,13 @@ func (r *Renderer) DrawOutfit(character Character, outfit Outfit, listening bool
 	if outfit.Headwear == "" {
 		outfit.Headwear = NoAccessory
 	}
+	if outfit.Facewear == "" {
+		outfit.Facewear = NoAccessory
+	}
 	if outfit.Eyewear == "" {
 		outfit.Eyewear = NoAccessory
 	}
-	if normalized := NormalizeOutfit(character, outfit); normalized != outfit || outfit.Headwear == AutoAccessory || outfit.Eyewear == AutoAccessory {
+	if normalized := NormalizeOutfit(character, outfit); normalized != outfit || outfit.Headwear == AutoAccessory || outfit.Eyewear == AutoAccessory || outfit.Facewear == AutoAccessory {
 		return nil, fmt.Errorf("the outfit preview needs fixed accessories or empty slots")
 	}
 	pack, err := expressionLoaders[character]()
@@ -90,4 +93,16 @@ func drawMusic(d *gg.Context, character Character, elapsed float64) {
 		d.SetColor(rgba(tint, alpha))
 		d.Fill()
 	}
+}
+
+// DrawAccessoryOverlay supplies the gallery with a transparent, full-size
+// layer. Headwear needs the desk pet behind it and uses DrawOutfit instead.
+func (r *Renderer) DrawAccessoryOverlay(character Character, id string) (*image.RGBA, error) {
+	layer, ok := r.accessories[character][id]
+	if !ok {
+		return nil, fmt.Errorf("unknown accessory %q", id)
+	}
+	frame := image.NewRGBA(r.desktop.Bounds())
+	drawAccessoryLayer(frame, layer.front)
+	return frame, nil
 }

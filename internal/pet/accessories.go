@@ -18,6 +18,7 @@ type AccessorySlot string
 const (
 	Headwear      AccessorySlot = "headwear"
 	Eyewear       AccessorySlot = "eyewear"
+	Facewear      AccessorySlot = "facewear"
 	AutoAccessory               = "auto"
 	NoAccessory                 = "none"
 )
@@ -25,6 +26,7 @@ const (
 type Outfit struct {
 	Headwear string `json:"headwear,omitempty"`
 	Eyewear  string `json:"eyewear,omitempty"`
+	Facewear string `json:"facewear,omitempty"`
 }
 
 type Accessory struct {
@@ -55,6 +57,7 @@ type accessoryPack struct {
 	byID          map[string]Accessory
 	autoHeadwear  []string
 	autoEyewear   []string
+	autoFacewear  []string
 }
 
 //go:embed assets/accessories/*.json assets/accessories/*.png
@@ -103,11 +106,15 @@ func decodeAccessories(data []byte, character Character, shared map[string]Acces
 		return nil, fmt.Errorf("unsupported pack version %d or character %q", pack.Version, pack.Character)
 	}
 	pack.byID = make(map[string]Accessory, len(pack.Items))
+	pack.autoFacewear = []string{NoAccessory}
 	pack.autoHeadwear, pack.autoEyewear = []string{NoAccessory}, []string{NoAccessory}
 	for i, item := range pack.Items {
-		if base, found := shared[item.ID]; found && item.Sprite == "" {
-			item.Slot, item.Names, item.Sprite, item.Auto = base.Slot, base.Names, base.Sprite, base.Auto
-			item.sprite = base.sprite
+		// A hat may need character-specific ear cutouts while sharing its menu entry.
+		if base, found := shared[item.ID]; found && item.Slot == "" {
+			item.Slot, item.Names, item.Auto = base.Slot, base.Names, base.Auto
+			if item.Sprite == "" {
+				item.Sprite, item.sprite = base.Sprite, base.sprite
+			}
 		}
 		if item.ID == "" || item.ID == AutoAccessory || item.ID == NoAccessory || item.Names["en"] == "" {
 			return nil, fmt.Errorf("accessory %d needs a unique ID and English name", i+1)
@@ -115,7 +122,7 @@ func decodeAccessories(data []byte, character Character, shared map[string]Acces
 		if _, found := pack.byID[item.ID]; found {
 			return nil, fmt.Errorf("duplicate accessory ID %q", item.ID)
 		}
-		if item.Slot != Headwear && item.Slot != Eyewear {
+		if item.Slot != Headwear && item.Slot != Eyewear && item.Slot != Facewear {
 			return nil, fmt.Errorf("accessory %q has an unsupported slot %q", item.ID, item.Slot)
 		}
 		x, y, width, height := item.Bounds[0], item.Bounds[1], item.Bounds[2], item.Bounds[3]
@@ -150,9 +157,12 @@ func decodeAccessories(data []byte, character Character, shared map[string]Acces
 		pack.Items[i] = item
 		pack.byID[item.ID] = item
 		if item.Auto {
-			if item.Slot == Headwear {
+			switch item.Slot {
+			case Headwear:
 				pack.autoHeadwear = append(pack.autoHeadwear, item.ID)
-			} else {
+			case Facewear:
+				pack.autoFacewear = append(pack.autoFacewear, item.ID)
+			case Eyewear:
 				pack.autoEyewear = append(pack.autoEyewear, item.ID)
 			}
 		}
@@ -188,7 +198,23 @@ func NormalizeOutfit(character Character, outfit Outfit) Outfit {
 	if err != nil {
 		return Outfit{}
 	}
-	return Outfit{Headwear: pack.selection(Headwear, outfit.Headwear), Eyewear: pack.selection(Eyewear, outfit.Eyewear)}
+	return pack.normalize(outfit)
+}
+
+func (p *accessoryPack) normalize(o Outfit) Outfit {
+	return Outfit{Headwear: p.selection(Headwear, o.Headwear), Eyewear: p.selection(Eyewear, o.Eyewear), Facewear: p.selection(Facewear, o.Facewear)}
+}
+
+// Set replaces one slot, preserving the other two selections.
+func (o *Outfit) Set(slot AccessorySlot, id string) {
+	switch slot {
+	case Headwear:
+		o.Headwear = id
+	case Eyewear:
+		o.Eyewear = id
+	case Facewear:
+		o.Facewear = id
+	}
 }
 
 func (p *accessoryPack) selection(slot AccessorySlot, id string) string {
