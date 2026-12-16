@@ -99,6 +99,7 @@ var loadWorkstation = sync.OnceValues(func() (workstation, error) {
 })
 
 type Renderer struct {
+	workwear       leaderLayer
 	dc             *gg.Context
 	base           workstation
 	whale          artwork
@@ -206,6 +207,7 @@ func (r *Renderer) Draw(character Character, pose Pose) *image.RGBA {
 	drawAccessoryLayer(canvas, headwear.front)
 	drawAccessoryLayer(canvas, eyewear.front)
 	if pose.job != "" {
+		r.drawLeader(canvas, pose.job, character)
 		drawWork(d, pose.job, character)
 	}
 	if pose.face.signal != noFaceSignal {

@@ -7,7 +7,7 @@ import (
 	"github.com/fogleman/gg"
 )
 
-func (job Assignment) Flies() bool { return job == Notebook || job == Scissors }
+func (job Assignment) Flies() bool { return job == Notebook || job == Scissors || job == Magic }
 
 func rail(d *gg.Context, x, y, x2, y2 float64, c uint32, w float64) {
 	d.DrawLine(x, y, x2, y2)
@@ -52,7 +52,7 @@ func (crew *Crew) truck(d *gg.Context, driver, passenger Character, job Assignme
 	// Long rear box, short bonnet and raked windshield make the heading clear
 	// even when the entire vehicle is only a hundred screen pixels wide.
 	sticker(d, -99, -33, 199, 20, 7, trim)
-	if (loaded || t > 1.65) && job != Ambulance {
+	if loaded || t > 1.65 {
 		d.Push()
 		lift := 1.
 		if !loaded {
@@ -91,18 +91,14 @@ func (crew *Crew) truck(d *gg.Context, driver, passenger Character, job Assignme
 		sticker(d, -101, -88, 82, 66, 9, panel)
 		rail(d, -92, -80, -29, -80, 0xffffff, 3)
 		sticker(d, -101, -41, 81, 13, 3, trim)
-		if job == Ambulance {
-			badge(d, -63, -57)
-		} else {
-			d.Push()
-			d.Translate(-62, -57)
-			d.Scale(.67, .67)
-			if job == Binder {
-				paper(d, -5, 1)
-			}
-			paper(d, 4, -3)
-			d.Pop()
+		d.Push()
+		d.Translate(-62, -57)
+		d.Scale(.67, .67)
+		if job == Binder {
+			paper(d, -5, 1)
 		}
+		paper(d, 4, -3)
+		d.Pop()
 		sticker(d, -103, -31, 8, 10, 2, 0xff7566)
 	}
 	// Windscreen, dashboard, side door and small steering wheel.
@@ -143,7 +139,7 @@ func (crew *Crew) truck(d *gg.Context, driver, passenger Character, job Assignme
 	oval(d, 102, -35, 2.6, 2.6, 0xffffeb, 1)
 	sticker(d, 85, -23, 25, 8, 3, 0xffe7bf)
 	sticker(d, -105, -24, 26, 8, 3, 0xffe7bf)
-	if job == Ambulance || job == Garbage {
+	if job == Garbage {
 		bright := .5 + .5*math.Sin(15*t)
 		oval(d, 22, -95, 21, 17, trim, .34*bright)
 		sticker(d, 10, -98, 24, 12, 5, trim)
@@ -269,7 +265,9 @@ func (crew *Crew) Journey(width, height int, actor Character, job Assignment, t 
 		return outbound()
 	case t < pickup+.14:
 		return mixFrames(outbound(), inbound(), smoothProgress((t-pickup)/.14))
-	case t < 4.5:
+	case job == Ambulance || t < 4.5:
+		// The stretcher is already carried by both attendants. Keep them on
+		// the same sides when they stop, including on a leftward return.
 		return inbound()
 	case t < 4.68:
 		return mixFrames(inbound(), finish(), smoothProgress((t-4.5)/.18))

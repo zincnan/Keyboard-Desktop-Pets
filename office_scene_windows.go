@@ -16,11 +16,12 @@ import (
 const storyDuration = 5.8
 
 var assignment = [office.Count]pet.Assignment{
-	office.Check: pet.Ambulance, office.Print: pet.Printer, office.Summary: pet.Notebook,
+	office.Check: pet.Ambulance, office.Print: pet.Printer, office.Summary: pet.Detective,
 	office.Merge: pet.Binder, office.Split: pet.Scissors, office.Compress: pet.Parcel,
 	office.Extract: pet.Unpack, office.Delete: pet.Garbage,
-	office.ImageWordAI: pet.Binder, office.ImageExcelAI: pet.Notebook,
-	office.PDFWordAI: pet.Binder, office.PDFExcelAI: pet.Notebook, office.PDFWord: pet.Binder, office.PDFExcel: pet.Notebook, office.PDFPNG: pet.Printer,
+	office.ImageWordAI: pet.Magic, office.ImageExcelAI: pet.Vault,
+	office.PDFWordAI: pet.Magic, office.PDFExcelAI: pet.Vault,
+	office.PDFWord: pet.Binder, office.PDFExcel: pet.Notebook, office.PDFPNG: pet.Printer,
 }
 
 type overlay struct {

@@ -12,6 +12,9 @@ type Assignment string
 const (
 	Holding   Assignment = "hold"
 	Ambulance Assignment = "aid"
+	Detective Assignment = "detective"
+	Magic     Assignment = "magic"
+	Vault     Assignment = "vault"
 	Printer   Assignment = "print"
 	Notebook  Assignment = "summary"
 	Binder    Assignment = "merge"
@@ -36,8 +39,11 @@ func (p *Pose) Work(job Assignment, t float64) {
 		p.face.gaze = spot{}
 		return
 	}
-	// Only proofreading temporarily overrides the current accessories.
-	if job == Ambulance {
+	// Work gear belongs to this pose. Manual and automatic selections stay intact.
+	switch job {
+	case Detective, Magic, Vault:
+		p.Outfit = Outfit{NoAccessory, NoAccessory}
+	case Ambulance:
 		p.Outfit = Outfit{"nurse-cap", NoAccessory}
 	}
 	if t < .94 {
@@ -116,16 +122,12 @@ func paper(d *gg.Context, x, y float64) {
 		stroke(d, []uint32{0xe98465, 0x92b3c5, 0x92b3c5, 0x92b3c5}[i], 2.6)
 	}
 }
-func badge(d *gg.Context, x, y float64) {
-	oval(d, x, y, 11, 11, 0xfff9ee, 1)
-	d.DrawLine(x-5, y, x+5, y)
-	d.DrawLine(x, y-5, x, y+5)
-	stroke(d, 0xec625c, 5)
-}
 
-// Crew uses each installed pet's original head art and animated face. It is
-// drawn on a small independent, click-through window traveling across monitors.
-type Crew struct{ heads map[Character]image.Image }
+// Crew is drawn in a separate click-through window traveling across monitors.
+type Crew struct {
+	heads map[Character]image.Image
+	teams teamSprites
+}
 
 func NewCrew() *Crew {
 	r, e := NewRenderer(160, 160)
@@ -158,7 +160,11 @@ func NewCrew() *Crew {
 		d.Pop()
 		heads[c] = d.Image()
 	}
-	return &Crew{heads}
+	sprites, err := loadTeamSprites()
+	if err != nil {
+		return nil
+	}
+	return &Crew{heads: heads, teams: sprites}
 }
 func (crew *Crew) head(d *gg.Context, c Character, x, y, w, angle float64) {
 	d.Push()
@@ -185,7 +191,11 @@ func (crew *Crew) Frame(width, height int, actor Character, job Assignment, t fl
 		u := smoothProgress((t + .15) / .15)
 		d.Scale(.66+.34*u, .66+.34*u)
 	}
-	if returning && job != Ambulance && t < .26 {
+	if job.themed() {
+		crew.teams.draw(d, actor, job, t, returning, working)
+		return d.Image().(*image.RGBA)
+	}
+	if returning && t < .26 {
 		// Settle the suspension after the direction change.
 		d.Translate(0, -3*math.Sin(math.Pi*clamp(t/.26, 0, 1)))
 	}
@@ -194,22 +204,13 @@ func (crew *Crew) Frame(width, height int, actor Character, job Assignment, t fl
 	if !job.Flies() || working {
 		oval(d, 0, 6, 97, 8, 0x532e23, .17)
 	}
-	if working || returning && job == Ambulance {
+	if working {
 		for i, c := range []Character{a, b} {
 			side := float64(2*i - 1)
 			d.Push()
 			stance := smoothProgress((t - 1.7) / .24)
-			if job == Ambulance {
-				stance = smoothProgress((t + .45) / .23)
-			}
 			d.Translate((54+15*stance)*side, bob*side*2)
-			if !working {
-				d.Rotate(.04 * side * math.Sin(13*t))
-			}
-
-			if working {
-				d.Translate(0, -5*math.Max(0, math.Sin((t-1.7)*6)))
-			}
+			d.Translate(0, -5*math.Max(0, math.Sin((t-1.7)*6)))
 			palette := seatedStyles[c].palette
 			for _, leg := range []float64{-1, 1} {
 				d.DrawEllipse(leg*(10+4*math.Sin(t*14)), -2+leg*4*bob, 8, 6)
@@ -219,15 +220,12 @@ func (crew *Crew) Frame(width, height int, actor Character, job Assignment, t fl
 			fillStroke(d, palette.fill, officeInk, 2.8)
 			crew.head(d, c, 0, -44, 66, .06*side*bob)
 			reach := .5 + .5*math.Sin(5*t+side)
-			if job == Ambulance {
-				reach = 0
-			}
 			d.DrawEllipse(-side*(20+6*reach), -20-6*reach, 7+3*reach, 6)
 			fillStroke(d, palette.fill, officeInk, 2.5)
 			d.Pop()
 		}
 		tool(d, job, t)
-		if working && t >= 1.7 && t <= 2.16 {
+		if t >= 1.7 && t <= 2.16 {
 			u := (t - 1.7) / .46
 			for _, side := range []float64{-1, 1} {
 				star(d, side*(47+45*u), -66-22*math.Sin(math.Pi*u), 7*(1-u), 0xffc654, 1-u)
@@ -245,16 +243,6 @@ func (crew *Crew) Frame(width, height int, actor Character, job Assignment, t fl
 func tool(d *gg.Context, job Assignment, t float64) {
 	phase := (1 - math.Cos(5*t)) / 2
 	switch job {
-	case Ambulance:
-		sticker(d, -55, -22, 110, 7, 3, 0xf9a496)
-		for _, x := range []float64{-32, 32} {
-			sticker(d, x-3, -15, 6, 11, 2, 0xfadbb3)
-			oval(d, x, -4, 5, 5, officeInk, 1)
-		}
-		lift := smoothProgress((t + .45) / .45)
-		y := -41 - 2*phase - 49*(1-lift)
-		paper(d, 0, y)
-		badge(d, 0, y)
 	case Printer:
 		paper(d, 0, -45+12*phase)
 		sticker(d, -38, -41, 76, 36, 7, 0xa1cdd6)

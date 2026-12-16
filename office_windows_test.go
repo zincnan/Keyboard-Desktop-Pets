@@ -349,3 +349,17 @@ func TestOfficeAIAndMinimize(t *testing.T) {
 		}
 	}
 }
+
+func TestOfficeTeamAssignments(t *testing.T) {
+	for action, want := range map[office.Action]pet.Assignment{
+		office.Check: pet.Ambulance, office.Summary: pet.Detective,
+		office.PDFWordAI: pet.Magic, office.ImageWordAI: pet.Magic,
+		office.PDFExcelAI: pet.Vault, office.ImageExcelAI: pet.Vault,
+		office.PDFWord: pet.Binder, office.PDFExcel: pet.Notebook,
+		office.Merge: pet.Binder, office.Split: pet.Scissors,
+	} {
+		if got := assignment[action]; got != want {
+			t.Errorf("action %v: got %s, want %s", action, got, want)
+		}
+	}
+}
