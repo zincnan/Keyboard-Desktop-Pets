@@ -28,11 +28,14 @@ const (
 	PDFPNG
 	PDFWordAI
 	PDFExcelAI
+	ImageWordAI
+	ImageExcelAI
 	Count
 )
 
-func (a Action) AIConversion() bool { return a == PDFWordAI || a == PDFExcelAI }
-func (a Action) NeedsAI() bool      { return a == Check || a == Summary || a.AIConversion() }
+func (a Action) ImageConversion() bool { return a == ImageWordAI || a == ImageExcelAI }
+func (a Action) AIConversion() bool    { return a == PDFWordAI || a == PDFExcelAI || a.ImageConversion() }
+func (a Action) NeedsAI() bool         { return a == Check || a == Summary || a.AIConversion() }
 
 func (a Action) Filter() string {
 	switch a {
@@ -42,6 +45,8 @@ func (a Action) Filter() string {
 		return "*.docx;*.xlsx;*.pptx"
 	case Merge, Split, PDFWord, PDFExcel, PDFPNG, PDFWordAI, PDFExcelAI:
 		return "*.pdf"
+	case ImageWordAI, ImageExcelAI:
+		return "*.png;*.jpg;*.jpeg;*.webp;*.bmp"
 	case Extract:
 		return "*.zip"
 	default:
@@ -126,7 +131,7 @@ func (t Task) Run(ctx context.Context, progress Progress) (res Result, err error
 		res.Path, err = produce(ctx, stem+"-解压", true, func(dest string) error { return extract(ctx, path, dest, progress) })
 	case Merge, Split:
 		return t.pdf(ctx, progress)
-	case PDFWord, PDFExcel, PDFPNG, PDFWordAI, PDFExcelAI:
+	case PDFWord, PDFExcel, PDFPNG, PDFWordAI, PDFExcelAI, ImageWordAI, ImageExcelAI:
 		if t.Action.AIConversion() {
 			if t.AI == nil {
 				return res, errors.New("请先配置 AI 服务")
@@ -135,8 +140,10 @@ func (t Task) Run(ctx context.Context, progress Progress) (res Result, err error
 				return res, err
 			}
 		}
+		if t.Action.ImageConversion() {
+			return t.convertImage(ctx, progress)
+		}
 		return t.convertPDF(ctx, progress)
-
 	}
 	return
 }

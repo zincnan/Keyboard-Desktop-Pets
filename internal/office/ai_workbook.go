@@ -1,7 +1,6 @@
 package office
 
 import (
-	"fmt"
 	"math"
 	"strings"
 
@@ -9,7 +8,7 @@ import (
 	"golang.org/x/text/width"
 )
 
-func (w *workbook) layout(n int, p pageLayout, img []byte, dpi int, landscape bool) error {
+func (w *workbook) layout(sheet, reference string, p pageLayout, img []byte, dpi int, landscape bool) error {
 	// Keep each original PDF page together when printing wide tables.
 	addPage := func(sheet string) error {
 		if err := w.addSheet(sheet); err != nil {
@@ -25,7 +24,7 @@ func (w *workbook) layout(n int, p pageLayout, img []byte, dpi int, landscape bo
 		}
 		return w.file.SetPageLayout(sheet, &excelize.PageLayoutOptions{Orientation: &orientation, FitToWidth: &one, FitToHeight: &one})
 	}
-	sheet := fmt.Sprintf("第%d页", n)
+
 	if err := addPage(sheet); err != nil {
 		return err
 	}
@@ -112,11 +111,11 @@ func (w *workbook) layout(n int, p pageLayout, img []byte, dpi int, landscape bo
 	}
 	// The second sheet preserves charts, stamps and exact physical layout.
 	if row > 0 {
-		sheet = fmt.Sprintf("原图%d", n)
+		sheet = reference
 		if err := addPage(sheet); err != nil {
 			return err
 		}
 	}
 	scale := 96 / float64(dpi)
-	return w.file.AddPictureFromBytes(sheet, "A1", &excelize.Picture{Extension: ".png", File: img, Format: &excelize.GraphicOptions{ScaleX: scale, ScaleY: scale, LockAspectRatio: true, AltText: fmt.Sprintf("原 PDF 第 %d 页", n)}})
+	return w.file.AddPictureFromBytes(sheet, "A1", &excelize.Picture{Extension: ".png", File: img, Format: &excelize.GraphicOptions{ScaleX: scale, ScaleY: scale, LockAspectRatio: true, AltText: reference}})
 }

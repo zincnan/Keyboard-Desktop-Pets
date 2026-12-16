@@ -180,7 +180,7 @@ type pageOutput interface {
 }
 
 func (t Task) ConversionName() (string, error) {
-	ext := map[Action]string{PDFWord: ".docx", PDFExcel: ".xlsx", PDFWordAI: ".docx", PDFExcelAI: ".xlsx", PDFPNG: ".png"}[t.Action]
+	ext := map[Action]string{PDFWord: ".docx", PDFExcel: ".xlsx", PDFWordAI: ".docx", PDFExcelAI: ".xlsx", ImageWordAI: ".docx", ImageExcelAI: ".xlsx", PDFPNG: ".png"}[t.Action]
 	name := strings.TrimSpace(t.OutputName)
 	if strings.EqualFold(filepath.Ext(name), ext) {
 		name = strings.TrimSuffix(name, filepath.Ext(name))

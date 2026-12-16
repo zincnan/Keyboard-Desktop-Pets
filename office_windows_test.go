@@ -22,6 +22,8 @@ func TestOfficeDropMenu(t *testing.T) {
 		paths []string
 		want  []office.Action
 	}{
+		{[]string{"照片.JpEg"}, []office.Action{office.Compress, office.Delete, office.ImageWordAI, office.ImageExcelAI}},
+		{[]string{"一.png", "二.png"}, []office.Action{office.Compress, office.Delete}},
 		{[]string{"表格.XLSX"}, []office.Action{office.Print, office.Compress, office.Delete}},
 		{[]string{"单份.PDF"}, []office.Action{office.Merge, office.Split, office.Compress, office.Delete, office.PDFWordAI, office.PDFExcelAI, office.PDFWord, office.PDFExcel, office.PDFPNG}},
 		{[]string{"一.pdf", "二.PDF"}, []office.Action{office.Merge, office.Compress, office.Delete}},
@@ -321,12 +323,15 @@ func TestOfficeAIAndMinimize(t *testing.T) {
 			if configured {
 				a.preferences.Office = officeSettings{Endpoint: "localhost:8000/custom?api-version=1", ExactURL: true, Model: "local"}
 			}
-			for _, paths := range [][]string{nil, {"demo.pdf"}} {
+			for _, paths := range [][]string{nil, {"demo.pdf"}, {"图片.png"}} {
 				menu := a.officeItems(paths)[0]
 				if menu.label != labels.ai {
 					t.Fatal(menu)
 				}
-				for _, op := range []office.Action{office.PDFWordAI, office.PDFExcelAI} {
+				for _, op := range []office.Action{office.PDFWordAI, office.PDFExcelAI, office.ImageWordAI, office.ImageExcelAI} {
+					if paths != nil && !op.Accepts(paths) {
+						continue
+					}
 					found := false
 					for _, item := range menu.children {
 						if item.id == officeFirst+uintptr(op) {

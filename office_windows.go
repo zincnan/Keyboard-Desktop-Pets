@@ -37,15 +37,15 @@ type officeText struct {
 }
 
 var officeLabels = map[language]officeText{
-	"zh-CN": {speed: "载具速度", addFolder: "添加文件夹", convert: "PDF 转换", recycle: "移入回收站", actions: [office.Count]string{office.Check: "文档错别字检查", office.Print: "文档打印为 PDF", office.Summary: "文档摘要", office.Merge: "PDF 合并", office.Split: "PDF 拆分", office.Delete: "删除文件（夹）", office.PDFWord: "PDF 转 Word", office.PDFExcel: "PDF 转 Excel", office.PDFPNG: "PDF 转 PNG 图片", office.PDFWordAI: "PDF转Word(AI处理)", office.PDFExcelAI: "PDF转Excel(AI处理)", office.Compress: "文件压缩", office.Extract: "文件解压"},
+	"zh-CN": {speed: "载具速度", addFolder: "添加文件夹", convert: "PDF 转换", recycle: "移入回收站", actions: [office.Count]string{office.Check: "文档错别字检查", office.Print: "文档打印为 PDF", office.Summary: "文档摘要", office.Merge: "PDF 合并", office.Split: "PDF 拆分", office.Delete: "删除文件（夹）", office.PDFWord: "PDF 转 Word", office.PDFExcel: "PDF 转 Excel", office.PDFPNG: "PDF 转 PNG 图片", office.PDFWordAI: "PDF转Word(AI处理)", office.PDFExcelAI: "PDF转Excel(AI处理)", office.ImageWordAI: "图片转Word(AI处理)", office.ImageExcelAI: "图片转Excel(AI处理)", office.Compress: "文件压缩", office.Extract: "文件解压"},
 		title: "办公助手", ai: "AI 助手", service: "AI 服务配置…", animation: "剧情动画", result: "查看结果", failure: "查看失败原因", skip: "跳过动画", configure: "需配置"},
-	"zh-TW": {speed: "載具速度", addFolder: "新增資料夾", convert: "PDF 轉換", recycle: "移至資源回收筒", actions: [office.Count]string{office.Check: "文件錯字檢查", office.Print: "文件列印為 PDF", office.Summary: "文件摘要", office.Merge: "PDF 合併", office.Split: "PDF 分割", office.Delete: "刪除檔案（資料夾）", office.PDFWord: "PDF 轉 Word", office.PDFExcel: "PDF 轉 Excel", office.PDFPNG: "PDF 轉 PNG 圖片", office.PDFWordAI: "PDF轉Word(AI處理)", office.PDFExcelAI: "PDF轉Excel(AI處理)", office.Compress: "檔案壓縮", office.Extract: "檔案解壓縮"},
+	"zh-TW": {speed: "載具速度", addFolder: "新增資料夾", convert: "PDF 轉換", recycle: "移至資源回收筒", actions: [office.Count]string{office.Check: "文件錯字檢查", office.Print: "文件列印為 PDF", office.Summary: "文件摘要", office.Merge: "PDF 合併", office.Split: "PDF 分割", office.Delete: "刪除檔案（資料夾）", office.PDFWord: "PDF 轉 Word", office.PDFExcel: "PDF 轉 Excel", office.PDFPNG: "PDF 轉 PNG 圖片", office.PDFWordAI: "PDF轉Word(AI處理)", office.PDFExcelAI: "PDF轉Excel(AI處理)", office.ImageWordAI: "圖片轉Word(AI處理)", office.ImageExcelAI: "圖片轉Excel(AI處理)", office.Compress: "檔案壓縮", office.Extract: "檔案解壓縮"},
 		title: "辦公助手", ai: "AI 助手", service: "AI 服務設定…", animation: "劇情動畫", result: "查看結果", failure: "查看失敗原因", skip: "跳過動畫", configure: "需設定"},
-	"en": {speed: "Vehicle speed", addFolder: "Add folder", convert: "Convert PDF", recycle: "Move to Recycle Bin", actions: [office.Count]string{office.Check: "Proofread document", office.Print: "Print to PDF", office.Summary: "Summarize document", office.Merge: "Merge PDFs", office.Split: "Split PDF", office.Delete: "Delete files or folders", office.PDFWord: "PDF to Word", office.PDFExcel: "PDF to Excel", office.PDFPNG: "PDF to PNG", office.PDFWordAI: "PDF to Word (AI)", office.PDFExcelAI: "PDF to Excel (AI)", office.Compress: "Compress files", office.Extract: "Extract ZIP"},
+	"en": {speed: "Vehicle speed", addFolder: "Add folder", convert: "Convert PDF", recycle: "Move to Recycle Bin", actions: [office.Count]string{office.Check: "Proofread document", office.Print: "Print to PDF", office.Summary: "Summarize document", office.Merge: "Merge PDFs", office.Split: "Split PDF", office.Delete: "Delete files or folders", office.PDFWord: "PDF to Word", office.PDFExcel: "PDF to Excel", office.PDFPNG: "PDF to PNG", office.PDFWordAI: "PDF to Word (AI)", office.PDFExcelAI: "PDF to Excel (AI)", office.ImageWordAI: "Image to Word (AI)", office.ImageExcelAI: "Image to Excel (AI)", office.Compress: "Compress files", office.Extract: "Extract ZIP"},
 		title: "Office assistant", ai: "AI assistant", service: "AI service…", animation: "Story animations", result: "View result", failure: "View error", skip: "Skip animation", configure: "Set up AI"},
-	"ja": {speed: "乗り物の速さ", addFolder: "フォルダーを追加", convert: "PDF 変換", recycle: "ごみ箱に移動", actions: [office.Count]string{office.Check: "誤字チェック", office.Print: "PDF に印刷", office.Summary: "文書の要約", office.Merge: "PDF を結合", office.Split: "PDF を分割", office.Delete: "ファイル・フォルダーを削除", office.PDFWord: "PDF を Word に変換", office.PDFExcel: "PDF を Excel に変換", office.PDFPNG: "PDF を PNG に変換", office.PDFWordAI: "PDF を Word に変換 (AI)", office.PDFExcelAI: "PDF を Excel に変換 (AI)", office.Compress: "圧縮", office.Extract: "展開"},
+	"ja": {speed: "乗り物の速さ", addFolder: "フォルダーを追加", convert: "PDF 変換", recycle: "ごみ箱に移動", actions: [office.Count]string{office.Check: "誤字チェック", office.Print: "PDF に印刷", office.Summary: "文書の要約", office.Merge: "PDF を結合", office.Split: "PDF を分割", office.Delete: "ファイル・フォルダーを削除", office.PDFWord: "PDF を Word に変換", office.PDFExcel: "PDF を Excel に変換", office.PDFPNG: "PDF を PNG に変換", office.PDFWordAI: "PDF を Word に変換 (AI)", office.PDFExcelAI: "PDF を Excel に変換 (AI)", office.ImageWordAI: "画像を Word に変換 (AI)", office.ImageExcelAI: "画像を Excel に変換 (AI)", office.Compress: "圧縮", office.Extract: "展開"},
 		title: "事務アシスタント", ai: "AI アシスタント", service: "AI 設定…", animation: "アニメーション", result: "結果を表示", failure: "エラーの詳細", skip: "アニメーションをスキップ", configure: "要設定"},
-	"ko": {speed: "이동 속도", addFolder: "폴더 추가", convert: "PDF 변환", recycle: "휴지통으로 이동", actions: [office.Count]string{office.Check: "문서 교정", office.Print: "PDF로 인쇄", office.Summary: "문서 요약", office.Merge: "PDF 병합", office.Split: "PDF 분할", office.Delete: "파일 또는 폴더 삭제", office.PDFWord: "PDF를 Word로 변환", office.PDFExcel: "PDF를 Excel로 변환", office.PDFPNG: "PDF를 PNG로 변환", office.PDFWordAI: "PDF를 Word로 변환 (AI)", office.PDFExcelAI: "PDF를 Excel로 변환 (AI)", office.Compress: "파일 압축", office.Extract: "압축 풀기"},
+	"ko": {speed: "이동 속도", addFolder: "폴더 추가", convert: "PDF 변환", recycle: "휴지통으로 이동", actions: [office.Count]string{office.Check: "문서 교정", office.Print: "PDF로 인쇄", office.Summary: "문서 요약", office.Merge: "PDF 병합", office.Split: "PDF 분할", office.Delete: "파일 또는 폴더 삭제", office.PDFWord: "PDF를 Word로 변환", office.PDFExcel: "PDF를 Excel로 변환", office.PDFPNG: "PDF를 PNG로 변환", office.PDFWordAI: "PDF를 Word로 변환 (AI)", office.PDFExcelAI: "PDF를 Excel로 변환 (AI)", office.ImageWordAI: "이미지를 Word로 변환 (AI)", office.ImageExcelAI: "이미지를 Excel로 변환 (AI)", office.Compress: "파일 압축", office.Extract: "압축 풀기"},
 		title: "사무 도우미", ai: "AI 도우미", service: "AI 설정…", animation: "애니메이션", result: "결과 보기", failure: "실패 원인 보기", skip: "애니메이션 건너뛰기", configure: "설정 필요"},
 }
 
@@ -89,19 +89,19 @@ func (a *application) officeItems(paths []string) []menuEntry {
 	action := func(op office.Action) menuEntry {
 		return menuEntry{id: officeFirst + uintptr(op), label: t.actions[op]}
 	}
-	if paths == nil || office.Check.Accepts(paths) || office.PDFWordAI.Accepts(paths) {
-		var ai []menuEntry
-		for _, op := range []office.Action{office.Check, office.Summary, office.PDFWordAI, office.PDFExcelAI} {
-			if paths != nil && !op.Accepts(paths) {
-				continue
-			}
-			item := action(op)
-			item.disabled = !configured
-			if item.disabled {
-				item.shortcut = t.configure
-			}
-			ai = append(ai, item)
+	var ai []menuEntry
+	for _, op := range []office.Action{office.Check, office.Summary, office.PDFWordAI, office.PDFExcelAI, office.ImageWordAI, office.ImageExcelAI} {
+		if paths != nil && !op.Accepts(paths) {
+			continue
 		}
+		item := action(op)
+		item.disabled = !configured
+		if item.disabled {
+			item.shortcut = t.configure
+		}
+		ai = append(ai, item)
+	}
+	if len(ai) > 0 {
 		ai = append(ai, menuEntry{}, menuEntry{id: officeAI, label: t.service})
 		entries = append(entries, menuEntry{label: t.ai, children: ai})
 	}
@@ -290,6 +290,10 @@ func (a *application) startTask(op office.Action, paths []string) {
 		}
 		task.Files = selected
 		task.Recycle = plan.Run
+	case office.ImageWordAI, office.ImageExcelAI:
+		if !a.imageDialog(&task) {
+			return
+		}
 	case office.PDFWord, office.PDFExcel, office.PDFPNG, office.PDFWordAI, office.PDFExcelAI:
 		if !a.convertDialog(&task) {
 			return
@@ -311,7 +315,9 @@ func (a *application) startTask(op office.Action, paths []string) {
 			return
 		}
 		payload := "文档正文"
-		if op.AIConversion() {
+		if op.ImageConversion() {
+			payload = "整张图片（包含可见的签名、印章等信息，可能产生费用）"
+		} else if op.AIConversion() {
 			pages := strings.Join(task.Ranges, "")
 			if pages == "" {
 				pages = "全部页面"

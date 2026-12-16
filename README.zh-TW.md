@@ -59,6 +59,7 @@
   <li><strong>本機工具</strong> · 合併或分割 PDF、將指定頁面轉成 Word、Excel 或 PNG、壓縮或解壓縮 ZIP，也能將檔案與資料夾一併移至資源回收筒。列印為 PDF 需要安裝 Microsoft Office。</li>
   <li><strong>AI 助手</strong> · 設定相容於 OpenAI 或 Anthropic 的服務後，即可為 DOCX、TXT 和 Markdown 文件檢查錯字或產生摘要。傳送每份文件前都會徵求同意。只有檢查錯字時，桌寵才會暫時戴上護士帽和口罩。</li>
   <li><strong>AI 轉換 PDF</strong> · 選擇頁碼，重建可編輯的 Word 文件或 Excel 表格。可只傳送文字與位置，掃描文件可交由支援圖片的模型辨識。請對照原件確認結果。</li>
+  <li><strong>圖片轉 Word 或 Excel</strong> · 將螢幕截圖或照片拖給桌寵，透過視覺模型辨識文字和表格。Excel 也會附上圖片，方便核對數字。</li>
 </ul>
 
 <p>新檔案會存入原檔旁的 <code>乌萨奇事务所</code> 資料夾。辦公助手的對話方塊目前使用簡體中文。 <a href="docs/office.md">使用方式與隱私說明（簡體中文）</a></p>

@@ -133,3 +133,43 @@ func (a *application) convertDialog(task *office.Task) bool {
 	}
 	return f.show(a)
 }
+
+// A single picture needs neither a PDF page range nor a text-only mode.
+func (a *application) imageDialog(task *office.Task) bool {
+	path := task.Files[0]
+	name := filepath.Base(path)
+	f := newForm(officeLabels[a.preferences.Language].actions[task.Action], panelWidth, 148)
+	f.line(30, gutter, 6, innerWidth, compactName(name, 48))
+	hint := "识别标题、段落和表格，生成可编辑的 Word 文档。"
+	if task.Action == office.ImageExcelAI {
+		hint = "识别行列和表头，生成可编辑的 Excel 表格，另附原图供核对。"
+	}
+	f.line(0xffff, gutter, 25, innerWidth, hint)
+	f.field(16, 51, "输出名称", strings.TrimSuffix(name, filepath.Ext(name))+"-AI", 0)
+	f.line(0xffff, gutter, 74, 52, "保存位置")
+	f.line(0xffff, fieldX, 74, fieldWidth, compactName(office.OutputDir(path), 42))
+	f.line(32, gutter, 94, innerWidth, "")
+	f.footer(117, "下一步", a.text().cancel)
+	validate := func() bool {
+		task.OutputName = strings.TrimSpace(f.get(16))
+		_, err := task.ConversionName()
+		hint := "需要支持图片的模型。下一步确认发送图片。"
+		if err != nil {
+			hint = err.Error()
+		}
+		f.set(32, hint)
+		f.enable(1, err == nil)
+		return err == nil
+	}
+	f.init = func() { validate() }
+	f.command = func(id, event uintptr) bool {
+		if id == 16 && event == 0x300 {
+			validate()
+		}
+		if id == 1 {
+			return !validate()
+		}
+		return true
+	}
+	return f.show(a)
+}

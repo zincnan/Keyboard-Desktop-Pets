@@ -32,7 +32,7 @@ type wordOutput struct {
 	contentWidth, contentHeight float64
 }
 
-func newWord(dest string) (pageOutput, error) {
+func newWord(dest string) (*wordOutput, error) {
 	f, err := os.Create(dest)
 	if err != nil {
 		return nil, err
@@ -72,7 +72,18 @@ func (w *wordOutput) save() error {
 	return err
 }
 
-func (w *wordOutput) picture(c *conversion, crop *requests.RenderPageCrop) error {
+// Word can embed a PDF region or a crop of a standalone image.
+type wordPage interface {
+	paperSize() (float64, float64)
+	dimensions() (float64, float64)
+	render(io.Writer, int, *requests.RenderPageCrop) error
+	illustrations() ([]requests.RenderPageCrop, error)
+}
+
+func (c *conversion) paperSize() (float64, float64)  { return c.dimensions() }
+func (c *conversion) dimensions() (float64, float64) { return c.width, c.height }
+
+func (w *wordOutput) picture(c wordPage, crop *requests.RenderPageCrop) error {
 	w.images++
 	id := w.images
 	name := fmt.Sprintf("media/image%d.png", id)
@@ -83,7 +94,7 @@ func (w *wordOutput) picture(c *conversion, crop *requests.RenderPageCrop) error
 	if err = c.render(dst, 144, crop); err != nil {
 		return err
 	}
-	width, height := c.width, c.height
+	width, height := c.dimensions()
 	if crop != nil {
 		width, height = crop.Width, crop.Height
 	}

@@ -9,12 +9,13 @@ import (
 
 // A separate section keeps portrait/landscape changes and the original
 // page dimensions. Word can still reflow text when fonts differ.
-func (w *wordOutput) layout(c *conversion, p pageLayout) error {
+func (w *wordOutput) layout(c wordPage, p pageLayout) error {
 	if w.section != "" {
 		w.body.WriteString(`<w:p><w:pPr><w:spacing w:line="20" w:lineRule="exact"/>` + w.section + `</w:pPr></w:p>`)
 	}
-	scale := math.Min(1, 1584/math.Max(c.width, c.height))
-	width, height := int(c.width*scale*20), int(c.height*scale*20)
+	wpt, hpt := c.paperSize()
+	scale := math.Min(1, 1584/math.Max(wpt, hpt))
+	width, height := int(wpt*scale*20), int(hpt*scale*20)
 	orient := "portrait"
 	if width > height {
 		orient = "landscape"
