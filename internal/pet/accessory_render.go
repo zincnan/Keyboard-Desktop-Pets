@@ -28,7 +28,9 @@ func prepareAccessories(pack *accessoryPack, scaleX, scaleY float64) map[string]
 		layer := accessoryLayers{
 			front: img, coversAbove: int(math.Round(float64(item.CoversAboveY) * scaleY)),
 		}
-		if boundary := max(item.BehindUntilY, item.BehindBelowY); boundary > 0 {
+		if item.BrimDrop > 0 {
+			layer.back, layer.front = splitBrim(img, float64(item.BehindBelowY)*scaleY, float64(item.BrimDrop)*scaleY)
+		} else if boundary := max(item.BehindUntilY, item.BehindBelowY); boundary > 0 {
 			split := int(math.Round(float64(boundary) * scaleY))
 			layer.back = img.SubImage(image.Rect(bounds.Min.X, bounds.Min.Y, bounds.Max.X, split))
 			layer.front = img.SubImage(image.Rect(bounds.Min.X, split, bounds.Max.X, bounds.Max.Y))
@@ -39,6 +41,22 @@ func prepareAccessories(pack *accessoryPack, scaleX, scaleY float64) map[string]
 		layers[item.ID] = layer
 	}
 	return layers
+}
+
+// The front rim follows the upper half of an ellipse. Separate it from
+// the underside once per renderer size so the head occludes only the rear.
+func splitBrim(img *image.RGBA, centerY, drop float64) (back, front image.Image) {
+	b := img.Bounds()
+	rear := image.NewRGBA(image.Rect(b.Min.X, int(math.Round(centerY)), b.Max.X, b.Max.Y))
+	for y := rear.Rect.Min.Y; y < b.Max.Y; y++ {
+		v := math.Max(0, 1-(float64(y)+.5-centerY)/drop)
+		inset := int(math.Round(.5 * float64(b.Dx()) * (1 - math.Sqrt(1-v*v))))
+		left, right := b.Min.X+inset, b.Max.X-inset
+		row := img.Pix[img.PixOffset(left, y):img.PixOffset(right, y)]
+		copy(rear.Pix[rear.PixOffset(left, y):], row)
+		clear(row)
+	}
+	return rear, img.SubImage(image.Rect(b.Min.X, b.Min.Y, b.Max.X, int(math.Ceil(centerY+drop))))
 }
 
 func drawAccessoryLayer(canvas *image.RGBA, layer image.Image) {

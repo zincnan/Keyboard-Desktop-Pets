@@ -37,6 +37,7 @@ type Accessory struct {
 	Bounds       [4]int            `json:"bounds"`
 	BehindUntilY int               `json:"behind_until_y"`
 	BehindBelowY int               `json:"behind_below_y"`
+	BrimDrop     int               `json:"brim_drop,omitempty"`
 	CoversAboveY int               `json:"covers_above_y"`
 	Auto         bool              `json:"auto"`
 	sprite       image.Image
@@ -136,6 +137,9 @@ func decodeAccessories(data []byte, character Character, shared map[string]Acces
 			if split != 0 && (item.Slot != Headwear || split <= y || split >= y+height) {
 				return nil, fmt.Errorf("accessory %q has an invalid rear layer boundary", item.ID)
 			}
+		}
+		if item.BrimDrop != 0 && (item.BehindBelowY == 0 || item.BrimDrop < 0 || item.BrimDrop > y+height-item.BehindBelowY) {
+			return nil, fmt.Errorf("accessory %q has an invalid brim drop", item.ID)
 		}
 		if edge := item.CoversAboveY; edge != 0 && (item.Slot != Headwear || edge <= y || edge >= y+height) {
 			return nil, fmt.Errorf("accessory %q has an invalid crown coverage boundary", item.ID)

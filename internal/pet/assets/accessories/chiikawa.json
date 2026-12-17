@@ -8,7 +8,7 @@
     {"id": "yellow-hat", "bounds": [553, 225, 546, 160]},
     {"id": "mcdonalds-work-cap", "bounds": [553, 200, 545, 151]},
     {"id": "red-scoop", "bounds": [552, 219, 724, 167]},
-    {"id": "red-conical", "bounds": [551, 211, 551, 181], "behind_below_y": 363},
+    {"id": "red-conical", "bounds": [551, 211, 551, 181], "behind_below_y": 332, "brim_drop": 36},
     {"id": "nurse-cap", "bounds": [650, 246, 353, 87]},
     {"id": "hard-hat", "bounds": [554, 200, 545, 168]},
     {"id": "retro-headphones", "bounds": [474, 223, 707, 268]},
@@ -23,6 +23,6 @@
     {"id": "monocle", "bounds": [832, 332, 210, 270]},
     {"id": "round-gold", "bounds": [662, 332, 340, 160]},
     {"id": "medical-mask", "bounds": [582, 412, 500, 180]},
-    {"id": "mustache", "bounds": [722, 452, 220, 105]}
+    {"id": "mustache", "bounds": [723, 445, 220, 105]}
   ]
 }

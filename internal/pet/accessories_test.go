@@ -118,8 +118,8 @@ func TestAccessoryRearLayerDirections(t *testing.T) {
 	for _, character := range DesktopCharacters() {
 		items := r.accessories[character]
 		hat, headphones := items["red-conical"], items["headphones"]
-		if hat.back == nil || hat.front == nil || hat.back.Bounds().Min.Y != hat.front.Bounds().Max.Y {
-			t.Fatalf("%s: lower brim must draw behind the head and meet the front of the hat", character)
+		if hat.back == nil || hat.front == nil || !hat.back.Bounds().Overlaps(hat.front.Bounds()) {
+			t.Fatalf("%s: curved brim needs both layers at the sides of the forehead", character)
 		}
 		if headphones.back == nil || headphones.front == nil || headphones.back.Bounds().Max.Y != headphones.front.Bounds().Min.Y {
 			t.Fatalf("%s: upper headband must draw behind the ears and meet the earcups", character)
@@ -143,6 +143,37 @@ func TestFacewearRotationAndMixing(t *testing.T) {
 		wrong := Outfit{"medical-mask", "mustache", "monocle"}
 		if got := NormalizeOutfit(c, wrong); got != (Outfit{NoAccessory, NoAccessory, NoAccessory}) {
 			t.Fatalf("%s accepted wrong slots: %v", c, got)
+		}
+	}
+}
+
+// The brown underside used to cut two horizontal notches in the outline.
+// At the same height the outer tips should still be in front of the head.
+func TestConicalHatTempleOcclusion(t *testing.T) {
+	for _, c := range DesktopCharacters() {
+		pack, err := accessoryLoaders[c]()
+		if err != nil {
+			t.Fatal(err)
+		}
+		hat := accessoryPack{Items: []Accessory{pack.byID["red-conical"]}}
+		for _, width := range []int{225, 450, 600, 675, 900, 1353} {
+			scale := float64(width) / (sceneWidth - sceneLeft)
+			layers := prepareAccessories(&hat, scale, scale)["red-conical"]
+			b := layers.front.Bounds().Union(layers.back.Bounds())
+			y := b.Min.Y + b.Dy()*77/100
+			for _, side := range []int{-1, 1} {
+				x := b.Min.X + b.Dx()/2 + side*(b.Dx()*38/100)
+				_, _, _, front := layers.front.At(x, y).RGBA()
+				_, _, _, back := layers.back.At(x, y).RGBA()
+				if front != 0 || back == 0 {
+					t.Fatalf("%s at width %d: underside overlays temple (%d,%d)", c, width, x, y)
+				}
+				tip := b.Min.X + b.Dx()/2 + side*(b.Dx()*47/100)
+				_, _, _, edge := layers.front.At(tip, y).RGBA()
+				if edge == 0 {
+					t.Fatalf("%s at width %d: missing front edge at (%d,%d)", c, width, tip, y)
+				}
+			}
 		}
 	}
 }
